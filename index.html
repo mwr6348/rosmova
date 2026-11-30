@@ -441,7 +441,7 @@
   :root[data-theme="night"] .nav-where{color:#ffd466}
   :root[data-theme="night"] .nav-prog{background:rgba(255,255,255,.14)}
   :root[data-theme="night"] .lesson-count,:root[data-theme="night"] .quiz-head .quiz-score{color:#ffd466}
-  :root[data-theme="night"] .due-strip{background:rgba(244,179,31,.1);border-color:rgba(244,179,31,.35)}
+  :root[data-theme="night"] .due-strip{background:linear-gradient(180deg,rgba(244,179,31,.17),rgba(244,179,31,.09));border-color:rgba(244,179,31,.62);box-shadow:0 0 0 1px rgba(244,179,31,.18),0 0 16px rgba(244,179,31,.42),0 0 38px rgba(244,179,31,.22)}
   :root[data-theme="night"] .due-t b,:root[data-theme="night"] .due-go{color:#ffd466}
   :root[data-theme="night"] .due-t small{color:#dbe6f6}
   :root[data-theme="night"] .dock-next{border-color:#5aa0f5;box-shadow:0 6px 16px rgba(12,78,168,.5)}
@@ -452,21 +452,101 @@
   :root[data-theme="night"] .lesson-tile,:root[data-theme="night"] .letter-tile,:root[data-theme="night"] .icon-btn{color:var(--ink)}
   :root[data-theme="night"] .small-label,:root[data-theme="night"] .typing{color:#b8c7e0}
   /* folded header while you're working: brand + band only (tap ☰ to bring the rest back) */
-  /* home = just the menu. Sections stay out of the way; the mic becomes a small one-tap "practice" button */
+  /* home = just the menu: no section content, and no mic dock (home screen only) */
   body.is-home main > section{display:none !important}
-  body.is-home main{padding-bottom:86px}
-  body.is-home .mic-dock{flex-direction:row;justify-content:center;align-items:center;gap:12px;padding:8px 0 14px}
-  body.is-home .mic{width:56px;height:56px}
-  body.is-home .mic svg{width:24px;height:24px}
-  body.is-home .mic-label{margin-top:0;font-size:.85rem;max-width:none;min-height:0}
-  body.is-home .dock-next,body.is-home .dock-skip{display:none}
+  body.is-home main{padding-top:8px;padding-bottom:6px}
+  body.is-home main > .row{margin-bottom:6px !important}
+  body.is-home .mic-dock{display:none}
   .ver{position:absolute;top:8px;left:12px;margin:0}
   body.is-home .due-strip{padding:9px 12px;margin-bottom:8px}
+  /* v42: "cards due" has its own row above the tiles, with a soft glow */
+  .due-strip{box-shadow:0 0 0 1px rgba(217,148,0,.14),0 2px 16px rgba(244,179,31,.48),0 0 36px rgba(244,179,31,.24)}
+  .due-strip.due-top{margin:8px auto 0;width:calc(100% - 28px);max-width:472px}
+  body.is-home .due-strip.due-top{padding:8px 12px;margin:8px auto 0}
+  .due-strip.due-top:not(.hidden) + .tabs.nav-grid{padding-top:8px}
   .nav-toggle{white-space:nowrap;font-family:'Unbounded',sans-serif;font-size:.7rem;font-weight:600;padding:8px 12px}
   header.compact{padding:10px 20px 30px;gap:4px}
   header.compact::after{bottom:8px}
   header.compact .hdr-selects,header.compact .streak,header.compact .ver{display:none}
+
+  /* v42: word of the day - an embroidered towel (rushnyk) at the foot of the home screen */
+  .wotd{display:none;position:relative;height:82px;margin:6px 0 0;text-align:left;flex-shrink:0}
+  body.is-home .wotd{display:block}
+  .wotd-body{position:absolute;left:8px;right:8px;top:0;bottom:0;border-radius:2px;background-color:#fffaf0;
+    background-image:repeating-linear-gradient(0deg,rgba(120,90,40,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(120,90,40,.035) 0 1px,transparent 1px 3px),linear-gradient(180deg,#fffaf0,#f8f0dc);
+    box-shadow:0 10px 22px rgba(0,0,0,.4)}
+  :root[data-theme="light"] .wotd-body{box-shadow:0 8px 18px rgba(22,40,75,.16),0 0 0 1px rgba(193,54,47,.08)}
+  .wotd-bd{position:absolute;top:0;left:10px;width:18px;height:82px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='82' viewBox='0 0 18 82' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h2v2h-2zM16 2h2v2h-2zM0 4h2v2h-2zM16 4h2v2h-2zM0 6h2v2h-2zM8 6h2v2h-2zM16 6h2v2h-2zM0 8h2v2h-2zM6 8h2v2h-2zM10 8h2v2h-2zM16 8h2v2h-2zM0 10h2v2h-2zM4 10h2v2h-2zM12 10h2v2h-2zM16 10h2v2h-2zM0 12h2v2h-2zM6 12h2v2h-2zM10 12h2v2h-2zM16 12h2v2h-2zM0 14h2v2h-2zM8 14h2v2h-2zM16 14h2v2h-2zM0 16h2v2h-2zM16 16h2v2h-2zM0 18h2v2h-2zM8 18h2v2h-2zM16 18h2v2h-2zM0 20h2v2h-2zM6 20h2v2h-2zM10 20h2v2h-2zM16 20h2v2h-2zM0 22h2v2h-2zM4 22h2v2h-2zM12 22h2v2h-2zM16 22h2v2h-2zM0 24h2v2h-2zM6 24h2v2h-2zM10 24h2v2h-2zM16 24h2v2h-2zM0 26h2v2h-2zM8 26h2v2h-2zM16 26h2v2h-2zM0 28h2v2h-2zM16 28h2v2h-2zM0 30h2v2h-2zM8 30h2v2h-2zM16 30h2v2h-2zM0 32h2v2h-2zM6 32h2v2h-2zM10 32h2v2h-2zM16 32h2v2h-2zM0 34h2v2h-2zM4 34h2v2h-2zM12 34h2v2h-2zM16 34h2v2h-2zM0 36h2v2h-2zM6 36h2v2h-2zM10 36h2v2h-2zM16 36h2v2h-2zM0 38h2v2h-2zM8 38h2v2h-2zM16 38h2v2h-2zM0 40h2v2h-2zM16 40h2v2h-2zM0 42h2v2h-2zM8 42h2v2h-2zM16 42h2v2h-2zM0 44h2v2h-2zM6 44h2v2h-2zM10 44h2v2h-2zM16 44h2v2h-2zM0 46h2v2h-2zM4 46h2v2h-2zM12 46h2v2h-2zM16 46h2v2h-2zM0 48h2v2h-2zM6 48h2v2h-2zM10 48h2v2h-2zM16 48h2v2h-2zM0 50h2v2h-2zM8 50h2v2h-2zM16 50h2v2h-2zM0 52h2v2h-2zM16 52h2v2h-2zM0 54h2v2h-2zM8 54h2v2h-2zM16 54h2v2h-2zM0 56h2v2h-2zM6 56h2v2h-2zM10 56h2v2h-2zM16 56h2v2h-2zM0 58h2v2h-2zM4 58h2v2h-2zM12 58h2v2h-2zM16 58h2v2h-2zM0 60h2v2h-2zM6 60h2v2h-2zM10 60h2v2h-2zM16 60h2v2h-2zM0 62h2v2h-2zM8 62h2v2h-2zM16 62h2v2h-2zM0 64h2v2h-2zM16 64h2v2h-2zM0 66h2v2h-2zM8 66h2v2h-2zM16 66h2v2h-2zM0 68h2v2h-2zM6 68h2v2h-2zM10 68h2v2h-2zM16 68h2v2h-2zM0 70h2v2h-2zM4 70h2v2h-2zM12 70h2v2h-2zM16 70h2v2h-2zM0 72h2v2h-2zM6 72h2v2h-2zM10 72h2v2h-2zM16 72h2v2h-2zM0 74h2v2h-2zM8 74h2v2h-2zM16 74h2v2h-2zM0 76h2v2h-2zM16 76h2v2h-2zM0 78h2v2h-2zM16 78h2v2h-2z' fill='%23c1362f'/%3E%3Cpath d='M8 10h2v2h-2zM8 16h2v2h-2zM8 22h2v2h-2zM8 28h2v2h-2zM8 34h2v2h-2zM8 40h2v2h-2zM8 46h2v2h-2zM8 52h2v2h-2zM8 58h2v2h-2zM8 64h2v2h-2zM8 70h2v2h-2z' fill='%2316233d'/%3E%3C/svg%3E") no-repeat}
+  .wotd-bd.r{left:auto;right:10px}
+  .wotd-fr{position:absolute;top:0;left:0;width:8px;height:82px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='82' viewBox='0 0 8 82'%3E%3Cpath d='M1.2 3H8.4M1.1 6H8.4M1.8 9H8.4M1.9 12H8.4M1.6 15H8.4M1.1 18H8.4M0.7 21H8.4M2.2 24H8.4M1.7 27H8.4M1.8 30H8.4M1.0 33H8.4M1.0 36H8.4M1.4 39H8.4M1.1 42H8.4M1.2 45H8.4M0.9 48H8.4M1.9 51H8.4M0.9 54H8.4M1.0 57H8.4M1.5 60H8.4M0.5 63H8.4M1.1 66H8.4M0.9 69H8.4M0.8 72H8.4M1.1 75H8.4M2.1 78H8.4' stroke='%23e8d9ae' stroke-width='1.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") no-repeat}
+  .wotd-fr.r{left:auto;right:0;transform:scaleX(-1)}
+  .wotd-hem{position:absolute;left:10px;right:10px;height:2px;background:#c1362f}
+  .wotd-hem.t{top:2px} .wotd-hem.b{bottom:2px}
+  .wotd-in{position:absolute;left:36px;right:36px;top:7px;bottom:7px;display:flex;align-items:center;gap:12px}
+  .wotd-say{width:38px;height:38px;flex-shrink:0;border:none;border-radius:50%;cursor:pointer;color:#2b2000;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 38% 30%,#ffe08a,#f4b31f 58%,#c89200);box-shadow:0 3px 8px rgba(120,80,0,.35)}
+  .wotd-save{width:34px;height:34px;flex-shrink:0;border:1.5px solid #d9c9a0;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .wotd-save[aria-pressed="true"]{background:#fff0c2;border-color:#e0a010}
+  .wotd-save[aria-pressed="true"] svg path{fill:#f4b31f;stroke:#8a5a00}
+  .wotd-say:focus-visible,.wotd-save:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  .wotd-say:active,.wotd-save:active{transform:scale(.95)}
+  .wotd-txt{flex:1;min-width:0;line-height:1}
+  .wotd-lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wotd-lab b{font-weight:700;font-size:9px;letter-spacing:.16em;color:#b3261e}
+  .wotd-lab span{font-size:9.5px;color:#5a6a86;margin-left:7px}
+  .wotd-w{margin-top:5px;display:flex;align-items:baseline;gap:9px;white-space:nowrap;overflow:hidden}
+  .wotd-word{font-family:'Unbounded',sans-serif;font-weight:600;font-size:21px;color:#0c2551;letter-spacing:-.01em}
+  .wotd-w em,.wotd-g em{font-style:italic;font-size:12.5px;color:#0c4ea8}
+  .wotd-g{margin-top:5px;font-size:12px;color:#44536f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wotd-g em{margin-right:5px}
+  .wotd.two .wotd-g,.wotd.two .wotd-g em{font-size:11px}
+  @media (max-width:379px){
+    .wotd-in{left:32px;right:32px;gap:9px}
+    .wotd-say{width:34px;height:34px}
+    .wotd-save{width:30px;height:30px}
+  }
+  @media (max-width:340px){ .wotd-lab span{display:none} }
   @media (prefers-reduced-motion:reduce){ .mic{animation:none} }
+
+  /* ---------- v43: blue answer cards, dark text on every cream surface, small fixes ---------- */
+  :root{ --ans:#c9daf3; --ans-edge:#9db9e2; --ans-hover:#d8e5f8; --ans-ink:#10203c; --ans-ok:#d3efdd; --ans-bad:#fbd7d2; }
+
+  /* 1. Night theme: text on cream cards must be dark. The page's light text colour used to be
+        inherited by anything that did not set its own colour (feedback paragraph, chat bubbles,
+        table cells, word rows...). :where() keeps specificity at zero so real rules still win. */
+  :where(:root[data-theme="night"]) :where(.card,.word-row,.stat,.msg.tutor,.status,.pill,.lesson-tile,.letter-tile){color:var(--ink)}
+  :root[data-theme="night"] :is(.card,.word-row,.stat,.msg.tutor,.status,.pill,.lesson-tile,.letter-tile) .small-label{color:var(--ink-soft)}
+  input::placeholder,textarea::placeholder{color:#5d6b85;opacity:1}
+
+  /* 2. Answer cards are blue: the card that shows YOUR answer / the result.
+        What you are asked to say stays cream. */
+  .card.feedback{background:var(--ans);border-color:var(--ans-edge);border-left-color:var(--sun);color:var(--ink);--ink-soft:#3a4a68}
+  :root[data-theme="night"] .card.feedback{background:var(--ans)}
+  .card.feedback .hint{border-top-color:rgba(16,32,60,.28)}
+  .card.feedback .eyebrow,.card.feedback .fb-text .tip{color:#0c3f8c}
+  .card.feedback .score-num.good{color:#0f6a3c}
+  .card.feedback .score-num.mid{color:#8a5600}
+  .card.feedback .score-num.low{color:#b02a23}
+  #listenResult .card{background:var(--ans);border-color:var(--ans-edge)}
+  .quiz-choice{background:var(--ans);border-color:var(--ans-edge);color:var(--ans-ink)}
+  .quiz-choice:hover:not(:disabled){background:var(--ans-hover)}
+  .quiz-choice.correct{background:var(--ans-ok);border-color:var(--good);color:#0f5a34}
+  .quiz-choice.wrong{background:var(--ans-bad);border-color:var(--warn);color:#8f2419}
+  .quiz-opt{background:var(--ans);border-color:var(--ans-edge);color:var(--ans-ink)}
+  .quiz-opt.right{background:var(--ans-ok);border-color:var(--good);color:#0f5a34}
+  .quiz-opt.wrong{background:var(--ans-bad);border-color:var(--warn);color:#8f2419}
+
+  /* 3. Grammar drill: the answer appears on a blue card as well. */
+  #drillResult:not(:empty){background:var(--ans);border:1px solid var(--ans-edge);border-left:4px solid var(--sun);border-radius:12px;padding:10px 12px;color:var(--ans-ink);--ink-soft:#3a4a68}
+  #drillResult .dr-ok{color:#0f6a3c;font-weight:700}
+  #drillResult .dr-bad{color:#b02a23;font-weight:700}
+
+  /* 4. Small round buttons get a larger touch area without changing the layout. */
+  .nav-toggle,.wotd-say,.wotd-save{position:relative}
+  .nav-toggle::after,.wotd-say::after,.wotd-save::after{content:"";position:absolute;inset:-8px -6px}
+
+  /* 5. The version tag is how you confirm an update arrived: keep it readable in the light theme too. */
+  :root[data-theme="light"] .ver{color:#4f5f7c;opacity:1}
 </style>
 </head>
 <body>
@@ -493,13 +573,19 @@
   </div>
 </header>
 
+  <div class="due-strip due-top hidden" id="dueStrip" role="button" tabindex="0" onclick="tabGo('review')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tabGo('review')}">
+    <span class="due-n" id="dueN">0</span>
+    <span class="due-t"><b id="dueT">Cards due today</b><small id="dueS"></small></span>
+    <span class="due-go" id="dueGo">Go →</span>
+  </div>
+
 <div class="tabs" id="tabStrip" role="tablist">
   <button class="tab" role="tab" id="tab-lessons" aria-selected="true" onclick="tabGo('lessons')">📖 Lessons</button>
   <button class="tab" role="tab" id="tab-alphabet" aria-selected="false" onclick="tabGo('alphabet')">🔤 Alphabet</button>
   <button class="tab" role="tab" id="tab-culture" aria-selected="false" onclick="tabGo('culture')">🌍 Culture</button>
   <button class="tab" role="tab" id="tab-numbers" aria-selected="false" onclick="tabGo('numbers')">🔢 Numbers</button>
   <button class="tab" role="tab" id="tab-twisters" aria-selected="false" onclick="tabGo('twisters')">🐾 Twisters</button>
-  <button class="tab" role="tab" id="tab-grammar" aria-selected="false" onclick="tabGo('grammar')">📐 Grammar</button>
+  <button class="tab" role="tab" id="tab-grammar" aria-selected="false" onclick="tabGo('grammar')">📝 Grammar</button>
   <button class="tab" role="tab" id="tab-practice" aria-selected="false" onclick="tabGo('practice')">🎯 Practice</button>
   <button class="tab" role="tab" id="tab-listen" aria-selected="false" onclick="tabGo('listen')">🎧 Listen</button>
   <button class="tab" role="tab" id="tab-photo" aria-selected="false" onclick="tabGo('photo')">📸 Photo</button>
@@ -516,15 +602,25 @@
     <span class="nav-where" id="navWhere"></span>
     <span class="nav-prog" aria-hidden="true"><i id="navProg"></i></span>
   </div>
-  <div class="due-strip hidden" id="dueStrip" role="button" tabindex="0" onclick="tabGo('review')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tabGo('review')}">
-    <span class="due-n" id="dueN">0</span>
-    <span class="due-t"><b id="dueT">Cards due today</b><small id="dueS"></small></span>
-    <span class="due-go" id="dueGo">Go →</span>
-  </div>
   <select id="navMenu" class="navsel hidden" aria-label="Go to section" onchange="setMode(this.value)"></select>
 
   <div class="row" style="margin-bottom:10px">
-    <button class="btn" style="font-size:.8rem;padding:7px 12px" onclick="toggleSetup()">⚙ Setup &amp; voice <span id="setupHint" style="color:var(--warn)"></span></button>
+    <button class="btn" style="font-size:.8rem;padding:7px 12px" onclick="toggleSetup()">⚙ <span id="setupLbl">Setup &amp; voice</span> <span id="setupHint" style="color:var(--warn)"></span></button>
+  </div>
+  <div class="wotd" id="wotd">
+    <div class="wotd-body"></div>
+    <i class="wotd-fr l" aria-hidden="true"></i><i class="wotd-fr r" aria-hidden="true"></i>
+    <i class="wotd-bd l" aria-hidden="true"></i><i class="wotd-bd r" aria-hidden="true"></i>
+    <i class="wotd-hem t" aria-hidden="true"></i><i class="wotd-hem b" aria-hidden="true"></i>
+    <div class="wotd-in">
+      <button class="wotd-say" id="wotdSay" type="button" onclick="wotdSpeak()" aria-label="Hear the word"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+      <div class="wotd-txt">
+        <div class="wotd-lab"><b id="wotdLab1">СЛОВО ДНЯ</b><span id="wotdLab2">Word of the day</span></div>
+        <div class="wotd-w" id="wotdW"><span class="wotd-word" id="wotdWord"></span><em id="wotdTr"></em></div>
+        <div class="wotd-g"><em id="wotdTr2" hidden></em><span id="wotdGloss"></span></div>
+      </div>
+      <button class="wotd-save" id="wotdSave" type="button" onclick="wotdSave()" aria-label="Add to My words" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16233d" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/></svg></button>
+    </div>
   </div>
   <div id="setupPanel" class="hidden">
     <div class="status" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -738,7 +834,7 @@
   <!-- ============ WORDS ============ -->
   <section id="wordsPane" class="hidden">
     <div class="row">
-      <button class="btn" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn" id="exportCsvBtn" onclick="exportCSV()">⬇ Export CSV</button>
       <button class="btn" id="copyCsvBtn" onclick="copyCSV()">📋 Copy CSV</button>
       <button class="btn" id="importBtn" onclick="toggleImport()">⬆ Import</button>
       <button class="btn" id="backupBtn" onclick="backupAll()">💾 Backup</button>
@@ -791,8 +887,22 @@ function migrateDB(){
     };
     delete DB.deck; delete DB.usedPhrases; delete DB.lessons; delete DB.stats; delete DB.level;
   }
+  // Older or hand-edited backups can miss a profile or some of its fields: fill the gaps instead of crashing.
+  if (DB.dir !== 'uk' && DB.dir !== 'en') DB.dir = 'uk';
+  ['uk','en'].forEach(k=>{
+    const pr = DB.profiles[k] = (DB.profiles[k] && typeof DB.profiles[k] === 'object') ? DB.profiles[k] : {};
+    if (!Array.isArray(pr.deck)) pr.deck = [];
+    if (!Array.isArray(pr.usedPhrases)) pr.usedPhrases = [];
+    if (!pr.lessons || typeof pr.lessons !== 'object') pr.lessons = {};
+    if (!pr.log || typeof pr.log !== 'object') pr.log = {};
+    if (!pr.stats || typeof pr.stats !== 'object') pr.stats = {attempts:0,sumScore:0};
+    if (typeof pr.stats.attempts !== 'number') pr.stats.attempts = 0;
+    if (typeof pr.stats.sumScore !== 'number') pr.stats.sumScore = 0;
+    if (!pr.level) pr.level = (k === 'en') ? 'intermediate' : 'absolute beginner';
+  });
+  if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v40';
+const APP_V = 'v43';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -802,6 +912,25 @@ en: {
   listen:'\ud83d\udd0a Listen', slow:'\ud83d\udc22 Slow', next:'Next \u2192', finish:'Finish \u2713', reveal:'\ud83d\udc41 Reveal',
   fromMemory:'From memory \u2014 say this in Ukrainian',
   tapToSpeak:'Tap to speak', listening:'Listening\u2026 speak Ukrainian (tap again to finish)', listeningHelper:'Listening\u2026 speak English (tap again to finish)',
+  keySaved:'API key saved \u2014 the AI tutor is live. It stays only on this device.', rescanning:'Re-scanning voices\u2026',
+  srUnavailable:'Speech recognition unavailable \u2014 use Chrome/Edge, or type in Chat.', micBlocked:'Microphone blocked \u2014 allow mic access in your browser.',
+  noMic:'No microphone found \u2014 check your device.', pickPhraseFirst:'Pick a phrase first, then tap to speak.', tapLetterFirst:'Tap a letter first, then say its example word.',
+  dlBlocked:'Download blocked here \u2014 use Copy CSV instead.', clipBlocked:'Clipboard blocked \u2014 try Export CSV.',
+  setupBtn:'Setup & voice', addKey:'add AI key', newClip:'New clip',
+  exportCsv:'Export CSV', copyCsv:'Copy CSV', backupBtn:'Backup', restoreBtn:'Restore / load file',
+  voiceOf:'🔊 %l voice: ',
+  voiceManual:'🔊 Using <b>%v</b> (manual choice — not a dedicated %l voice, pronunciation may be off). ',
+  voiceManualBtn:'✕ Use native %l audio instead',
+  voiceNoneRemote:'🔊 This environment blocks in-app audio streaming, so Listen buttons update <b>one reusable Google Translate window</b> with native %l audio — snap it beside the app.',
+  voiceNone:'🔊 No %l voice in this browser — Listen buttons play <b>native %l audio streamed from Google Translate</b> instead (a tab opens only if streaming is blocked).',
+  srReady:' 🎤 Speech recognition ready.', srNone:' ⚠️ No speech recognition in this browser — use Chrome or Edge. You can still type in Chat.',
+  rescanBtn:'↻ Re-scan', allVoicesBtn:'🔍 All voices (%n)',
+  voiceDbgNone:'<b>No voices reported at all.</b> This environment likely blocks speechSynthesis. Open claude.ai in the Microsoft Edge browser on Windows and reopen this app.',
+  voiceDbgHead:'<b>Every voice this browser reports</b> — tap “Use” to force one (Multilingual voices usually handle %l):', useBtn:'Use',
+  envOn:'🖥️ Standalone mode — AI tutor connected via your API key ✓ ', removeKeyBtn:'✕ Remove key',
+  envOffA:'🖥️ <b>Standalone mode</b> (opened as a file): pronunciation audio and the mic work, but the AI tutor needs an Anthropic API key. Get one at <b>console.anthropic.com</b> → API keys, then paste it here: ',
+  envOffB:'Or open the app inside claude.ai (in Edge) — no key needed there.', keySaveBtn:'Save',
+  musicTypes:{},
   noCatch:"Didn't catch that \u2014 tap and try again.",
   micChat:'Tap to speak to Leya', micReview:'Tap to speak \u2014 recall the Ukrainian from memory', micAlpha:'Tap a letter, then tap to say its word',
   checking:'Checking your pronunciation\u2026',
@@ -827,8 +956,8 @@ en: {
   newCard:'\u2728 New card', backTopics:'\u2190 Topics', keyPhrase:'Key phrase \u2014 say it!', funFact:'\ud83d\udca1 Fun fact:', factSerious:'\ud83d\udd6f\ufe0f Worth knowing:', focusWordLabel:'Word to practice:', hearIt:'Hear it', tryAgainWord:'Tap the mic to try the whole phrase again.',
   loadingCard:'Leya is writing your culture card\u2026', micCulture:'Open a card, then say its key phrase',
   chartTitle:'Last 14 days', gtOpen:'Opened Google Translate \u2014 tap the \ud83d\udd0a speaker there.', noExport:'No saved words yet.',
-  voiceSpeed:'Voice speed', homeMic:'Tap to practice', navHome:'Home', themeLabel:'Theme', themeNight:'🌙 Night', themeLight:'☀️ Light', themeAuto:'◐ Auto', dueT:'Cards due today', dueS:'A 3-minute review keeps your streak.', dueGo:'Go →', navStyle:'Menu style', navTiles:'▦ Tiles', navMenu2:'▾ Menu', navTabs:'— Tabs', streakStart:'Practice today to start a streak', streakToday:'-day streak \u2014 today is done!', streakKeep:'-day streak \u2014 practice today to keep it alive', freezeBanked:'freeze banked',
-  tabGrammar:'📐 Grammar', tabListen:'🎧 Listen', listenNote:'Hear a sentence, then say what it means or type it out — trains your ear for real speech.', listenModeLabel:'Mode:', listenComp:'Comprehension', listenDict:'Dictation', loadingClip:'Preparing a clip…', listenAskMeaning:'What does it mean? (type in English)', listenAskType:'Type exactly what you heard (in Ukrainian)', phMeaning:'meaning in English…', phType:'type in Ukrainian…', replayWord:'Replay', slowWord:'Slow', matchLabel:'match', micListen:'Tap New clip to hear a sentence', grammarNote:'Bite-size grammar lessons with instant practice drills.', loadingGrammar:'Writing your lesson…', examples:'Examples', practice:'Practice', grammarDone:'Drills complete!', micGrammar:'Grammar drills use typing', freeChat:'Free chat', tabPhoto:'📸 Photo', photoNote:'Snap a photo and learn the Ukrainian words for what you see.', photoBtnText:'Take a photo', photoAnalyzing:'Looking at your photo…', photoNone:'No clear objects found — try another photo.', photoSaveAll:'Save all to my words', photoAnother:'Another photo', photoSaved:'Saved to your words.', micPhoto:'Take a photo to learn words', micWarmup:'Getting the mic ready…', listenWord:'Listen', qTryAgain:'Not quite — try one more.', qSecondTry:'%n on the second try', skipOne:'Skip this one', tabQuiz:'🧠 Quiz', micQuiz:'Tap to speak your answer', quizIntro:'A short quiz built from what you\'ve been learning lately — your saved words, the alphabet, grammar drills, and numbers.', quizStart:'Start quiz', quizAgain:'Another quiz', quizExit:'Done', quizDone:'Quiz complete!', quizEmpty:'Nothing to quiz yet — try a lesson or save a few words first, then come back.', qSrcWords:'My words', qSrcAlpha:'Alphabet', qSrcGrammar:'Grammar', qSrcNumbers:'Numbers', qSrcSpeak:'Speaking', qWhatMeans:'What does «%w» mean?', qWhichIs:'Which one means “%m”?', qWhichLetter:'Which letter makes the sound %s?', qHearNumber:'Tap play, then choose the number you heard.', qSayThis:'Say this in Ukrainian', qSayHint:'Tap the mic and say it from memory.', qTeach:'Remember:', qCorrectIs:'The correct answer is', qWhyMeans:'«%w» is the word that means “%m”.', qWhySound:'«%L» makes the sound %s.', qWhyDrill:'That\'s the answer to a different question: “%q”.', qWhyNumber:'The audio said %h, not %p.', qLetterTeach:'«%L» makes the sound %s — as in %w (%m).', qNumberTeach:'The number was %h.', wrongLangHeard:'Your phone heard that in the wrong language (“%s”) — not your pronunciation. Fix: Gboard → Voice typing → turn OFF “Faster voice typing” (on-device has no Ukrainian, so it falls back to English), and stay online. Then tap the mic again.', tapWordHint:'Tap any word to hear it', tabMusic:'🎵 Music', musicNote:'Discover Ukrainian music, podcasts, and shows picked for your level.', musicKindLabel:'Find:', musicKindMusic:'🎵 Music', musicKindPod:'🎙 Podcasts', musicKindShow:'📺 Shows', musicLoading:'Finding recommendations…', musicFind:'Find it', musicNone:'No picks right now — try again.', recommend:'Recommend', micMusic:'Discover music, podcasts & shows', compareTitle:'Compare with a friend', compareNote:'Share your code or paste a friend\'s to compare progress — no account needed.', compareShare:'📤 Share', compareAdd:'📥 Add code', compareYourCode:'Copy this and send it to your friend:', copy:'Copy', copied:'Copied!', friendAdded:'Added %n.', friendBad:'That code didn\'t work — check you copied all of it.', name:'Name', yourName:'Your name', badgesTitle:'Badges', badgeEarned:'Earned:', bW10:'10 words', bW50:'50 words', bW100:'100 words', bS7:'7-day streak', bS30:'30-day streak', bM10:'10 mastered', bA50:'50 tries', bA200:'200 tries', bP90:'90+ average',
+  voiceSpeed:'Voice speed', navHome:'Home', themeLabel:'Theme', themeNight:'🌙 Night', themeLight:'☀️ Light', themeAuto:'◐ Auto', dueT:'Cards due today', dueS:'A 3-minute review keeps your streak.', dueGo:'Go →', wotdLab1:'СЛОВО ДНЯ', wotdLab2:'Word of the day', wotdSay:'Hear the word', wotdSave:'Add to My words', wotdSaved:'Saved in My words', navStyle:'Menu style', navTiles:'▦ Tiles', navMenu2:'▾ Menu', navTabs:'— Tabs', streakStart:'Practice today to start a streak', streakToday:'-day streak \u2014 today is done!', streakKeep:'-day streak \u2014 practice today to keep it alive', freezeBanked:'freeze banked',
+  tabGrammar:'📝 Grammar', tabListen:'🎧 Listen', listenNote:'Hear a sentence, then say what it means or type it out — trains your ear for real speech.', listenModeLabel:'Mode:', listenComp:'Comprehension', listenDict:'Dictation', loadingClip:'Preparing a clip…', listenAskMeaning:'What does it mean? (type in English)', listenAskType:'Type exactly what you heard (in Ukrainian)', phMeaning:'meaning in English…', phType:'type in Ukrainian…', replayWord:'Replay', slowWord:'Slow', matchLabel:'match', micListen:'Tap New clip to hear a sentence', grammarNote:'Bite-size grammar lessons with instant practice drills.', loadingGrammar:'Writing your lesson…', examples:'Examples', practice:'Practice', grammarDone:'Drills complete!', micGrammar:'Grammar drills use typing', freeChat:'Free chat', tabPhoto:'📸 Photo', photoNote:'Snap a photo and learn the Ukrainian words for what you see.', photoBtnText:'Take a photo', photoAnalyzing:'Looking at your photo…', photoNone:'No clear objects found — try another photo.', photoSaveAll:'Save all to my words', photoAnother:'Another photo', photoSaved:'Saved to your words.', micPhoto:'Take a photo to learn words', micWarmup:'Getting the mic ready…', listenWord:'Listen', qTryAgain:'Not quite — try one more.', qSecondTry:'%n on the second try', skipOne:'Skip this one', tabQuiz:'🧠 Quiz', micQuiz:'Tap to speak your answer', quizIntro:'A short quiz built from what you\'ve been learning lately — your saved words, the alphabet, grammar drills, and numbers.', quizStart:'Start quiz', quizAgain:'Another quiz', quizExit:'Done', quizDone:'Quiz complete!', quizEmpty:'Nothing to quiz yet — try a lesson or save a few words first, then come back.', qSrcWords:'My words', qSrcAlpha:'Alphabet', qSrcGrammar:'Grammar', qSrcNumbers:'Numbers', qSrcSpeak:'Speaking', qWhatMeans:'What does «%w» mean?', qWhichIs:'Which one means “%m”?', qWhichLetter:'Which letter makes the sound %s?', qHearNumber:'Tap play, then choose the number you heard.', qSayThis:'Say this in Ukrainian', qSayHint:'Tap the mic and say it from memory.', qTeach:'Remember:', qCorrectIs:'The correct answer is', qWhyMeans:'«%w» is the word that means “%m”.', qWhySound:'«%L» makes the sound %s.', qWhyDrill:'That\'s the answer to a different question: “%q”.', qWhyNumber:'The audio said %h, not %p.', qLetterTeach:'«%L» makes the sound %s — as in %w (%m).', qNumberTeach:'The number was %h.', wrongLangHeard:'Your phone heard that in the wrong language (“%s”) — not your pronunciation. Fix: Gboard → Voice typing → turn OFF “Faster voice typing” (on-device has no Ukrainian, so it falls back to English), and stay online. Then tap the mic again.', tapWordHint:'Tap any word to hear it', tabMusic:'🎵 Music', musicNote:'Discover Ukrainian music, podcasts, and shows picked for your level.', musicKindLabel:'Find:', musicKindMusic:'🎵 Music', musicKindPod:'🎙 Podcasts', musicKindShow:'📺 Shows', musicLoading:'Finding recommendations…', musicFind:'Find it', musicNone:'No picks right now — try again.', recommend:'Recommend', micMusic:'Discover music, podcasts & shows', compareTitle:'Compare with a friend', compareNote:'Share your code or paste a friend\'s to compare progress — no account needed.', compareShare:'📤 Share', compareAdd:'📥 Add code', compareYourCode:'Copy this and send it to your friend:', copy:'Copy', copied:'Copied!', friendAdded:'Added %n.', friendBad:'That code didn\'t work — check you copied all of it.', name:'Name', yourName:'Your name', badgesTitle:'Badges', badgeEarned:'Earned:', bW10:'10 words', bW50:'50 words', bW100:'100 words', bS7:'7-day streak', bS30:'30-day streak', bM10:'10 mastered', bA50:'50 tries', bA200:'200 tries', bP90:'90+ average',
   tabNumbers:'\ud83d\udd22 Numbers', tabTwisters:'\ud83d\udc3e Twisters',
   numbersNote:'Hear a number, type the digits. Range grows with your level.', numbersEyebrow:'What number is this?', micNumber:'Type the number you hear',
   twistersNote:'\u0421\u043a\u043e\u0440\u043e\u043c\u043e\u0432\u043a\u0438 \u2014 tricky twisters to sharpen tough sounds. Tap the mic and try!', twisterEyebrow:'Tongue-twister \u2014 say it!', loadingTwister:'Finding a twister\u2026', micTwister:'Tap and say the tongue-twister',
@@ -843,6 +972,25 @@ uk: {
   listen:'\ud83d\udd0a \u041f\u0440\u043e\u0441\u043b\u0443\u0445\u0430\u0442\u0438', slow:'\ud83d\udc22 \u041f\u043e\u0432\u0456\u043b\u044c\u043d\u043e', next:'\u0414\u0430\u043b\u0456 \u2192', finish:'\u0413\u043e\u0442\u043e\u0432\u043e \u2713', reveal:'\ud83d\udc41 \u041f\u043e\u043a\u0430\u0437\u0430\u0442\u0438',
   fromMemory:'\u0417 \u043f\u0430\u043c\u2019\u044f\u0442\u0456 \u2014 \u0441\u043a\u0430\u0436\u0438 \u0446\u0435 \u0430\u043d\u0433\u043b\u0456\u0439\u0441\u044c\u043a\u043e\u044e',
   tapToSpeak:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0433\u043e\u0432\u043e\u0440\u0438', listening:'\u0421\u043b\u0443\u0445\u0430\u044e\u2026 \u0433\u043e\u0432\u043e\u0440\u0438 \u0430\u043d\u0433\u043b\u0456\u0439\u0441\u044c\u043a\u043e\u044e (\u043d\u0430\u0442\u0438\u0441\u043d\u0438 \u0449\u0435 \u0440\u0430\u0437, \u0449\u043e\u0431 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0438)', listeningHelper:'\u0421\u043b\u0443\u0445\u0430\u044e\u2026 \u0433\u043e\u0432\u043e\u0440\u0438 \u0443\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u043e\u044e (\u043d\u0430\u0442\u0438\u0441\u043d\u0438 \u0449\u0435 \u0440\u0430\u0437, \u0449\u043e\u0431 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0438)',
+  keySaved:'Ключ API збережено — ШІ-репетитор працює. Він зберігається лише на цьому пристрої.', rescanning:'Оновлюю голоси…',
+  srUnavailable:'Розпізнавання мовлення недоступне — скористайся Chrome/Edge або пиши в Чаті.', micBlocked:'Мікрофон заблоковано — дозволь доступ до мікрофона в браузері.',
+  noMic:'Мікрофон не знайдено — перевір пристрій.', pickPhraseFirst:'Спершу обери фразу, потім натисни, щоб говорити.', tapLetterFirst:'Спершу торкнись літери, потім скажи слово-приклад.',
+  dlBlocked:'Завантаження тут заблоковано — скористайся копіюванням CSV.', clipBlocked:'Буфер обміну заблоковано — спробуй експорт CSV.',
+  setupBtn:'Налаштування й голос', addKey:'додай ключ ШІ', newClip:'Новий запис',
+  exportCsv:'Експорт CSV', copyCsv:'Копіювати CSV', backupBtn:'Резервна копія', restoreBtn:'Відновити з файлу',
+  voiceOf:'🔊 Англійський голос: ',
+  voiceManual:'🔊 Використовується <b>%v</b> (ручний вибір — це не окремий англійський голос, вимова може бути неточною). ',
+  voiceManualBtn:'✕ Використати справжнє озвучення',
+  voiceNoneRemote:'🔊 Це середовище блокує відтворення звуку всередині застосунку, тому кнопки озвучення оновлюють <b>одне вікно Google Translate</b> зі справжнім англійським озвученням — розмісти його поруч із застосунком.',
+  voiceNone:'🔊 У цьому браузері немає англійського голосу — кнопки озвучення відтворюють <b>справжнє англійське озвучення з Google Translate</b> (вкладка відкривається лише тоді, коли потокове відтворення заблоковано).',
+  srReady:' 🎤 Розпізнавання мовлення готове.', srNone:' ⚠️ У цьому браузері немає розпізнавання мовлення — скористайся Chrome або Edge. У Чаті все одно можна друкувати.',
+  rescanBtn:'↻ Оновити', allVoicesBtn:'🔍 Усі голоси (%n)',
+  voiceDbgNone:'<b>Браузер не повідомляє жодного голосу.</b> Імовірно, це середовище блокує speechSynthesis. Відкрий claude.ai у браузері Microsoft Edge на Windows і знову відкрий цей застосунок.',
+  voiceDbgHead:'<b>Усі голоси, про які повідомляє цей браузер</b> — натисни «Обрати», щоб вибрати один примусово (багатомовні голоси зазвичай добре читають англійською):', useBtn:'Обрати',
+  envOn:'🖥️ Окремий режим — ШІ-репетитор підключено через твій ключ API ✓ ', removeKeyBtn:'✕ Видалити ключ',
+  envOffA:'🖥️ <b>Окремий режим</b> (відкрито як файл): вимова та мікрофон працюють, але для ШІ-репетитора потрібен ключ Anthropic API. Отримай його на <b>console.anthropic.com</b> → API keys і встав сюди: ',
+  envOffB:'Або відкрий застосунок усередині claude.ai (в Edge) — там ключ не потрібен.', keySaveBtn:'Зберегти',
+  musicTypes:{artist:'виконавець', song:'пісня', podcast:'подкаст', channel:'канал', show:'шоу'},
   noCatch:'\u041d\u0435 \u0440\u043e\u0437\u0447\u0443\u0432 \u2014 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043f\u0440\u043e\u0431\u0443\u0439 \u0449\u0435.',
   micChat:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0433\u043e\u0432\u043e\u0440\u0438 \u0437 \u041b\u0435\u0454\u044e', micReview:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043a\u0430\u0436\u0438 \u0430\u043d\u0433\u043b\u0456\u0439\u0441\u044c\u043a\u043e\u044e \u0437 \u043f\u0430\u043c\u2019\u044f\u0442\u0456', micAlpha:'\u041e\u0431\u0435\u0440\u0438 \u0437\u0432\u0443\u043a, \u0442\u043e\u0434\u0456 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043a\u0430\u0436\u0438 \u0441\u043b\u043e\u0432\u043e',
   checking:'\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u044f\u044e \u0432\u0438\u043c\u043e\u0432\u0443\u2026',
@@ -862,25 +1010,28 @@ uk: {
   bigWork:'Great work!', subWork:'\u0427\u0443\u0434\u043e\u0432\u0430 \u0440\u043e\u0431\u043e\u0442\u0430!', avgScore:'\u0421\u0435\u0440\u0435\u0434\u043d\u0456\u0439 \u0431\u0430\u043b:', addedDeck:'\u0444\u0440\u0430\u0437 \u0434\u043e\u0434\u0430\u043d\u043e \u0434\u043e \u043f\u043e\u0432\u0442\u043e\u0440\u0435\u043d\u043d\u044f.',
   anotherRound:'\u0429\u0435 \u0440\u0430\u0437', backLessons:'\u0423\u0441\u0456 \u0443\u0440\u043e\u043a\u0438', notStarted:'\u041d\u0435 \u0440\u043e\u0437\u043f\u043e\u0447\u0430\u0442\u043e', phrasesW:'\u0444\u0440\u0430\u0437', avgW:'\u0441\u0435\u0440.',
   nowSay:'\u0442\u0435\u043f\u0435\u0440 \u0441\u043a\u0430\u0436\u0438', intoMic:'\u0443 \u043c\u0456\u043a\u0440\u043e\u0444\u043e\u043d \ud83d\udc47', soundBtn:'\u0417\u0432\u0443\u043a', letterNameBtn:'\u041d\u0430\u0437\u0432\u0430 \u043b\u0456\u0442\u0435\u0440\u0438', wordBtn:'\ud83d\udd0a \u0421\u043b\u043e\u0432\u043e',
-  errKey:'\u0414\u043b\u044f \u0428\u0406-\u0440\u0435\u043f\u0435\u0442\u0438\u0442\u043e\u0440\u0430 \u043f\u043e\u0442\u0440\u0456\u0431\u0435\u043d \u043a\u043b\u044e\u0447 Anthropic API \u2014 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \u00ab\u2699 Setup & voice\u00bb \u0432\u0433\u043e\u0440\u0456 (\u043e\u0434\u0438\u043d \u0440\u0430\u0437).',
+  errKey:'Для ШІ-репетитора потрібен ключ Anthropic API — натисни «⚙ Налаштування й голос» вгорі (один раз).',
   errNet:'\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0437\u2019\u0454\u0434\u043d\u0430\u0442\u0438\u0441\u044f \u0437 \u0440\u0435\u043f\u0435\u0442\u0438\u0442\u043e\u0440\u043e\u043c \u2014 \u043f\u0435\u0440\u0435\u0432\u0456\u0440 \u0456\u043d\u0442\u0435\u0440\u043d\u0435\u0442 \u0456 \u0441\u043f\u0440\u043e\u0431\u0443\u0439 \u0449\u0435.',
   tabCulture:'\ud83c\udf0d \u041a\u0443\u043b\u044c\u0442\u0443\u0440\u0430', cultureNote:'\u0406\u0441\u0442\u043e\u0440\u0456\u0457, \u0435\u0442\u0438\u043a\u0435\u0442 \u0456 \u0442\u0440\u0430\u0434\u0438\u0446\u0456\u0457 \u2014 \u043a\u043e\u0436\u043d\u0430 \u043a\u0430\u0440\u0442\u043a\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0443\u0454\u0442\u044c\u0441\u044f \u0436\u0438\u0432\u043e\u044e \u0444\u0440\u0430\u0437\u043e\u044e.',
   newCard:'\u2728 \u041d\u043e\u0432\u0430 \u043a\u0430\u0440\u0442\u043a\u0430', backTopics:'\u2190 \u0422\u0435\u043c\u0438', keyPhrase:'\u041a\u043b\u044e\u0447\u043e\u0432\u0430 \u0444\u0440\u0430\u0437\u0430 \u2014 \u0441\u043a\u0430\u0436\u0438 \u0457\u0457!', funFact:'\ud83d\udca1 \u0426\u0456\u043a\u0430\u0432\u0438\u0439 \u0444\u0430\u043a\u0442:', factSerious:'\ud83d\udd6f\ufe0f \u0412\u0430\u0440\u0442\u043e \u0437\u043d\u0430\u0442\u0438:', focusWordLabel:'\u0421\u043b\u043e\u0432\u043e \u0434\u043b\u044f \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0438:', hearIt:'\u041f\u0440\u043e\u0441\u043b\u0443\u0445\u0430\u0442\u0438', tryAgainWord:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u043c\u0456\u043a\u0440\u043e\u0444\u043e\u043d, \u0449\u043e\u0431 \u0441\u043f\u0440\u043e\u0431\u0443\u0432\u0430\u0442\u0438 \u0444\u0440\u0430\u0437\u0443 \u0449\u0435 \u0440\u0430\u0437.',
   loadingCard:'\u041b\u0435\u044f \u043f\u0438\u0448\u0435 \u0442\u0432\u043e\u044e \u043a\u0443\u043b\u044c\u0442\u0443\u0440\u043d\u0443 \u043a\u0430\u0440\u0442\u043a\u0443\u2026', micCulture:'\u0412\u0456\u0434\u043a\u0440\u0438\u0439 \u043a\u0430\u0440\u0442\u043a\u0443 \u0456 \u0441\u043a\u0430\u0436\u0438 \u043a\u043b\u044e\u0447\u043e\u0432\u0443 \u0444\u0440\u0430\u0437\u0443',
   chartTitle:'\u041e\u0441\u0442\u0430\u043d\u043d\u0456 14 \u0434\u043d\u0456\u0432', gtOpen:'\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u043e Google Translate \u2014 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \ud83d\udd0a \u0442\u0430\u043c.', noExport:'\u041f\u043e\u043a\u0438 \u043d\u0435\u043c\u0430\u0454 \u0441\u043b\u0456\u0432.',
-  voiceSpeed:'\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c \u0433\u043e\u043b\u043e\u0441\u0443', homeMic:'Практика голосом', navHome:'Головна', themeLabel:'Тема', themeNight:'🌙 Ніч', themeLight:'☀️ День', themeAuto:'◐ Авто', dueT:'Картки на сьогодні', dueS:'Три хвилини повторення зберігають серію.', dueGo:'Далі →', navStyle:'\u0421\u0442\u0438\u043b\u044c \u043c\u0435\u043d\u044e', navTiles:'▦ \u041f\u043b\u0438\u0442\u043a\u0438', navMenu2:'▾ \u041c\u0435\u043d\u044e', navTabs:'— \u0412\u043a\u043b\u0430\u0434\u043a\u0438', streakStart:'\u041f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456, \u0449\u043e\u0431 \u043f\u043e\u0447\u0430\u0442\u0438 \u0441\u0435\u0440\u0456\u044e', streakToday:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0433\u043e\u0442\u043e\u0432\u043e!', streakKeep:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456', freezeBanked:'\u0437\u0430\u043c\u043e\u0440\u043e\u0437\u043a\u0430',
-  tabGrammar:'📐 Граматика', tabListen:'🎧 Слухання', listenNote:'Послухай речення і скажи, що воно означає, або надрукуй його — тренує слух.', listenModeLabel:'Режим:', listenComp:'Розуміння', listenDict:'Диктант', loadingClip:'Готую запис…', listenAskMeaning:'Що це означає? (українською)', listenAskType:'Надрукуй, що почув (англійською)', phMeaning:'значення українською…', phType:'друкуй англійською…', replayWord:'Ще раз', slowWord:'Повільно', matchLabel:'збіг', micListen:'Натисни «Новий запис»', grammarNote:'Короткі уроки граматики з миттєвою практикою.', loadingGrammar:'Пишу урок…', examples:'Приклади', practice:'Практика', grammarDone:'Вправи завершено!', micGrammar:'Вправи — друкуванням', freeChat:'Вільний чат', tabPhoto:'📸 Фото', photoNote:'Сфотографуй щось і вивчи англійські слова для того, що бачиш.', photoBtnText:'Зробити фото', photoAnalyzing:'Дивлюся на фото…', photoNone:'Чітких обʼєктів не знайдено — спробуй інше фото.', photoSaveAll:'Зберегти всі', photoAnother:'Інше фото', photoSaved:'Збережено.', micPhoto:'Зроби фото, щоб вивчати слова', micWarmup:'Готую мікрофон…', listenWord:'Прослухати', qTryAgain:'Не зовсім — спробуй ще раз.', qSecondTry:'%n з другої спроби', skipOne:'Пропустити', tabQuiz:'🧠 Вікторина', micQuiz:'Натисни, щоб сказати відповідь', quizIntro:'Коротка вікторина з того, що ти нещодавно вивчав — твої слова, алфавіт, граматика та числа.', quizStart:'Почати', quizAgain:'Ще одна', quizExit:'Готово', quizDone:'Вікторину завершено!', quizEmpty:'Поки немає матеріалу — пройди урок або збережи кілька слів, потім повертайся.', qSrcWords:'Мої слова', qSrcAlpha:'Алфавіт', qSrcGrammar:'Граматика', qSrcNumbers:'Числа', qSrcSpeak:'Мовлення', qWhatMeans:'Що означає «%w»?', qWhichIs:'Що означає “%m”?', qWhichLetter:'Яка літера дає звук %s?', qHearNumber:'Натисни відтворення і вибери число, яке почув.', qSayThis:'Скажи це англійською', qSayHint:'Натисни мікрофон і скажи з памʼяті.', qTeach:'Запамʼятай:', qCorrectIs:'Правильна відповідь —', qWhyMeans:'«%w» — це слово, яке означає “%m”.', qWhySound:'«%L» дає звук %s.', qWhyDrill:'Це відповідь на інше питання: “%q”.', qWhyNumber:'Прозвучало %h, а не %p.', qLetterTeach:'«%L» дає звук %s — як у %w (%m).', qNumberTeach:'Це було число %h.', wrongLangHeard:'Телефон розпізнав це іншою мовою («%s») — це не твоя вимова. Виправлення: Gboard → Голосове введення → вимкни «Швидке голосове введення», і будь онлайн. Потім натисни мікрофон ще раз.', tapWordHint:'Торкнись будь-якого слова, щоб почути його', tabMusic:'🎵 Музика', musicNote:'Відкривай англійську музику, подкасти та шоу для свого рівня.', musicKindLabel:'Знайти:', musicKindMusic:'🎵 Музика', musicKindPod:'🎙 Подкасти', musicKindShow:'📺 Шоу', musicLoading:'Шукаю рекомендації…', musicFind:'Знайти', musicNone:'Поки немає — спробуй ще.', recommend:'Порадити', micMusic:'Музика, подкасти та шоу', compareTitle:'Порівняння з другом', compareNote:'Поділись кодом або встав код друга, щоб порівняти прогрес — без акаунтів.', compareShare:'📤 Поділитися', compareAdd:'📥 Додати код', compareYourCode:'Скопіюй і надішли другові:', copy:'Копіювати', copied:'Скопійовано!', friendAdded:'Додано %n.', friendBad:'Код не спрацював — перевір, чи скопійовано повністю.', name:'Імʼя', yourName:'Твоє імʼя', badgesTitle:'Значки', badgeEarned:'Отримано:', bW10:'10 слів', bW50:'50 слів', bW100:'100 слів', bS7:'7 днів поспіль', bS30:'30 днів поспіль', bM10:'10 засвоєно', bA50:'50 спроб', bA200:'200 спроб', bP90:'90+ середній',
+  voiceSpeed:'\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c \u0433\u043e\u043b\u043e\u0441\u0443', navHome:'Головна', themeLabel:'Тема', themeNight:'🌙 Ніч', themeLight:'☀️ День', themeAuto:'◐ Авто', dueT:'Картки на сьогодні', dueS:'Три хвилини повторення зберігають серію.', dueGo:'Далі →', wotdLab1:'WORD OF THE DAY', wotdLab2:'Слово дня', wotdSay:'Прослухати слово', wotdSave:'Додати до моїх слів', wotdSaved:'Збережено в моїх словах', navStyle:'\u0421\u0442\u0438\u043b\u044c \u043c\u0435\u043d\u044e', navTiles:'▦ \u041f\u043b\u0438\u0442\u043a\u0438', navMenu2:'▾ \u041c\u0435\u043d\u044e', navTabs:'— \u0412\u043a\u043b\u0430\u0434\u043a\u0438', streakStart:'\u041f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456, \u0449\u043e\u0431 \u043f\u043e\u0447\u0430\u0442\u0438 \u0441\u0435\u0440\u0456\u044e', streakToday:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0433\u043e\u0442\u043e\u0432\u043e!', streakKeep:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456', freezeBanked:'\u0437\u0430\u043c\u043e\u0440\u043e\u0437\u043a\u0430',
+  tabGrammar:'📝 Граматика', tabListen:'🎧 Слухання', listenNote:'Послухай речення і скажи, що воно означає, або надрукуй його — тренує слух.', listenModeLabel:'Режим:', listenComp:'Розуміння', listenDict:'Диктант', loadingClip:'Готую запис…', listenAskMeaning:'Що це означає? (українською)', listenAskType:'Надрукуй, що почув (англійською)', phMeaning:'значення українською…', phType:'друкуй англійською…', replayWord:'Ще раз', slowWord:'Повільно', matchLabel:'збіг', micListen:'Натисни «Новий запис»', grammarNote:'Короткі уроки граматики з миттєвою практикою.', loadingGrammar:'Пишу урок…', examples:'Приклади', practice:'Практика', grammarDone:'Вправи завершено!', micGrammar:'Вправи — друкуванням', freeChat:'Вільний чат', tabPhoto:'📸 Фото', photoNote:'Сфотографуй щось і вивчи англійські слова для того, що бачиш.', photoBtnText:'Зробити фото', photoAnalyzing:'Дивлюся на фото…', photoNone:'Чітких обʼєктів не знайдено — спробуй інше фото.', photoSaveAll:'Зберегти всі', photoAnother:'Інше фото', photoSaved:'Збережено.', micPhoto:'Зроби фото, щоб вивчати слова', micWarmup:'Готую мікрофон…', listenWord:'Прослухати', qTryAgain:'Не зовсім — спробуй ще раз.', qSecondTry:'%n з другої спроби', skipOne:'Пропустити', tabQuiz:'🧠 Вікторина', micQuiz:'Натисни, щоб сказати відповідь', quizIntro:'Коротка вікторина з того, що ти нещодавно вивчав — твої слова, алфавіт, граматика та числа.', quizStart:'Почати', quizAgain:'Ще одна', quizExit:'Готово', quizDone:'Вікторину завершено!', quizEmpty:'Поки немає матеріалу — пройди урок або збережи кілька слів, потім повертайся.', qSrcWords:'Мої слова', qSrcAlpha:'Алфавіт', qSrcGrammar:'Граматика', qSrcNumbers:'Числа', qSrcSpeak:'Мовлення', qWhatMeans:'Що означає «%w»?', qWhichIs:'Що означає “%m”?', qWhichLetter:'Яка літера дає звук %s?', qHearNumber:'Натисни відтворення і вибери число, яке почув.', qSayThis:'Скажи це англійською', qSayHint:'Натисни мікрофон і скажи з памʼяті.', qTeach:'Запамʼятай:', qCorrectIs:'Правильна відповідь —', qWhyMeans:'«%w» — це слово, яке означає “%m”.', qWhySound:'«%L» дає звук %s.', qWhyDrill:'Це відповідь на інше питання: “%q”.', qWhyNumber:'Прозвучало %h, а не %p.', qLetterTeach:'«%L» дає звук %s — як у %w (%m).', qNumberTeach:'Це було число %h.', wrongLangHeard:'Телефон розпізнав це іншою мовою («%s») — це не твоя вимова. Виправлення: Gboard → Голосове введення → вимкни «Швидке голосове введення», і будь онлайн. Потім натисни мікрофон ще раз.', tapWordHint:'Торкнись будь-якого слова, щоб почути його', tabMusic:'🎵 Музика', musicNote:'Відкривай англійську музику, подкасти та шоу для свого рівня.', musicKindLabel:'Знайти:', musicKindMusic:'🎵 Музика', musicKindPod:'🎙 Подкасти', musicKindShow:'📺 Шоу', musicLoading:'Шукаю рекомендації…', musicFind:'Знайти', musicNone:'Поки немає — спробуй ще.', recommend:'Порадити', micMusic:'Музика, подкасти та шоу', compareTitle:'Порівняння з другом', compareNote:'Поділись кодом або встав код друга, щоб порівняти прогрес — без акаунтів.', compareShare:'📤 Поділитися', compareAdd:'📥 Додати код', compareYourCode:'Скопіюй і надішли другові:', copy:'Копіювати', copied:'Скопійовано!', friendAdded:'Додано %n.', friendBad:'Код не спрацював — перевір, чи скопійовано повністю.', name:'Імʼя', yourName:'Твоє імʼя', badgesTitle:'Значки', badgeEarned:'Отримано:', bW10:'10 слів', bW50:'50 слів', bW100:'100 слів', bS7:'7 днів поспіль', bS30:'30 днів поспіль', bM10:'10 засвоєно', bA50:'50 спроб', bA200:'200 спроб', bP90:'90+ середній',
   tabNumbers:'\ud83d\udd22 \u0427\u0438\u0441\u043b\u0430', tabTwisters:'\ud83d\udc3e \u0421\u043a\u043e\u0440\u043e\u043c\u043e\u0432\u043a\u0438',
   numbersNote:'\u041f\u043e\u0447\u0443\u0439 \u0447\u0438\u0441\u043b\u043e \u0442\u0430 \u0432\u0432\u0435\u0434\u0438 \u0446\u0438\u0444\u0440\u0438. \u0414\u0456\u0430\u043f\u0430\u0437\u043e\u043d \u0440\u043e\u0441\u0442\u0435 \u0437 \u0440\u0456\u0432\u043d\u0435\u043c.', numbersEyebrow:'\u042f\u043a\u0435 \u0446\u0435 \u0447\u0438\u0441\u043b\u043e?', micNumber:'\u0412\u0432\u0435\u0434\u0438 \u043f\u043e\u0447\u0443\u0442\u0435 \u0447\u0438\u0441\u043b\u043e',
   twistersNote:'\u0421\u043a\u043e\u0440\u043e\u043c\u043e\u0432\u043a\u0438 \u2014 \u0449\u043e\u0431 \u0432\u0456\u0434\u0442\u043e\u0447\u0438\u0442\u0438 \u0441\u043a\u043b\u0430\u0434\u043d\u0456 \u0437\u0432\u0443\u043a\u0438. \u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u043c\u0456\u043a\u0440\u043e\u0444\u043e\u043d!', twisterEyebrow:'\u0421\u043a\u043e\u0440\u043e\u043c\u043e\u0432\u043a\u0430 \u2014 \u0441\u043a\u0430\u0436\u0438 \u0457\u0457!', loadingTwister:'\u0428\u0443\u043a\u0430\u044e \u0441\u043a\u043e\u0440\u043e\u043c\u043e\u0432\u043a\u0443\u2026', micTwister:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043a\u0430\u0436\u0438 \u0441\u043a\u043e\u0440\u043e\u043c\u043e\u0432\u043a\u0443',
-  importEmpty:'Немає що імпортувати.', importFileBtn:'Обрати файл', backupDone:'Резервну копію збережено.', backupFail:'Не вдалося — спробуй ⬇ Export CSV.', restoreDone:'Відновлено з копії.', restoreFail:'Це не файл Rozmova.', importTitle:'\u0406\u043c\u043f\u043e\u0440\u0442 \u0432\u043b\u0430\u0441\u043d\u0438\u0445 \u0441\u043b\u0456\u0432', importHelp:'\u041f\u043e \u043e\u0434\u043d\u043e\u043c\u0443 \u043d\u0430 \u0440\u044f\u0434\u043e\u043a: \u0430\u043d\u0433\u043b\u0456\u0439\u0441\u044c\u043a\u0430 | \u0443\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430 (\u0430\u0431\u043e \u0442\u0430\u0431/\u043a\u043e\u043c\u0430/\u043a\u0440\u0430\u043f\u043a\u0430 \u0437 \u043a\u043e\u043c\u043e\u044e).', importBtn:'\u2b06 \u0406\u043c\u043f\u043e\u0440\u0442', imported:'\u0414\u043e\u0434\u0430\u043d\u043e %n \u043d\u043e\u0432\u0438\u0445 \u0441\u043b\u0456\u0432.',
+  importEmpty:'Немає що імпортувати.', importFileBtn:'Обрати файл', backupDone:'Резервну копію збережено.', backupFail:'Не вдалося — спробуй ⬇ Експорт CSV.', restoreDone:'Відновлено з копії.', restoreFail:'Це не файл Rozmova.', importTitle:'\u0406\u043c\u043f\u043e\u0440\u0442 \u0432\u043b\u0430\u0441\u043d\u0438\u0445 \u0441\u043b\u0456\u0432', importHelp:'\u041f\u043e \u043e\u0434\u043d\u043e\u043c\u0443 \u043d\u0430 \u0440\u044f\u0434\u043e\u043a: \u0430\u043d\u0433\u043b\u0456\u0439\u0441\u044c\u043a\u0430 | \u0443\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430 (\u0430\u0431\u043e \u0442\u0430\u0431/\u043a\u043e\u043c\u0430/\u043a\u0440\u0430\u043f\u043a\u0430 \u0437 \u043a\u043e\u043c\u043e\u044e).', importBtn:'\u2b06 \u0406\u043c\u043f\u043e\u0440\u0442', imported:'\u0414\u043e\u0434\u0430\u043d\u043e %n \u043d\u043e\u0432\u0438\u0445 \u0441\u043b\u0456\u0432.',
   levels:['\ud83c\udf31 \u041f\u043e\u0447\u0430\u0442\u043a\u043e\u0432\u0438\u0439','\ud83c\udf3f \u0411\u0430\u0437\u043e\u0432\u0438\u0439','\ud83c\udf3b \u0421\u0435\u0440\u0435\u0434\u043d\u0456\u0439','\ud83c\udf3e \u0412\u0438\u0449\u0435 \u0441\u0435\u0440\u0435\u0434\u043d\u044c\u043e\u0433\u043e']
 }
 };
 function T(k){ const u = STR[uiLang()]; return (u && u[k] !== undefined) ? u[k] : STR.en[k]; }
-function applyLang(){ try{ applyLang0(); } finally { tileizeTabs(); applyTheme(); } }
+// T() with %x placeholders: tf('voiceOf', {l:'Ukrainian'})
+function tf(k, m){ let t = String(T(k) == null ? '' : T(k)); for (const x in (m || {})) t = t.split('%' + x).join(m[x]); return t; }
+function applyLang(){ try{ applyLang0(); } finally { tileizeTabs(); applyTheme(); try{ renderWotd(); }catch(e){} } }
 function applyLang0(){
   { const v=document.getElementById('ver'); if(v) v.textContent = APP_V; }
+  try{ document.documentElement.lang = (DB.dir === 'en') ? 'uk' : 'en'; }catch(e){}
   document.getElementById('tab-lessons').textContent = T('tabLessons');
   document.getElementById('tab-alphabet').textContent = T('tabAlpha');
   document.getElementById('tab-practice').textContent = T('tabPractice');
@@ -941,6 +1092,10 @@ function applyLang0(){
   T('levels').forEach((label,i)=>{ if (lv.options[i]) lv.options[i].textContent = label; });
   document.getElementById('practiceNote').textContent = T('practiceNote');
   document.getElementById('newPhraseBtn').textContent = T('newPhrase');
+  { const sl=document.getElementById('setupLbl'); if (sl) sl.textContent = T('setupBtn'); }
+  { const b=document.getElementById('listenNewBtn'); if (b) b.textContent = '▶ ' + T('newClip'); }
+  { const m={exportCsvBtn:['⬇ ','exportCsv'], copyCsvBtn:['📋 ','copyCsv'], backupBtn:['💾 ','backupBtn'], restoreBtn:['♻ ','restoreBtn']};
+    Object.keys(m).forEach(id=>{ const b=document.getElementById(id); if (b) b.textContent = m[id][0] + T(m[id][1]); }); }
   document.getElementById('reviewTitle').textContent = T('reviewTitle');
   document.getElementById('reviewText').innerHTML = T('reviewText');
   document.getElementById('lessonBackBtn').textContent = T('allLessons');
@@ -1011,6 +1166,7 @@ async function loadDB(){
     }
   }catch(e){ /* first run: key doesn't exist yet */ }
   migrateDB();
+  sanitizeDecks();
   document.getElementById('dirSel').value = DB.dir;
   document.getElementById('level').value = P().level || 'absolute beginner';
   if (!DB.streak) DB.streak = {count:0, last:null};
@@ -1018,6 +1174,7 @@ async function loadDB(){
   applyLang();
   renderLessonGrid(); renderStats(); renderWords(); renderStreak(); renderAlphabet(); renderCultureGrid(); pickVoice(); renderEnvStatus();
   if (!inArtifact() && !DB.apiKey && !DB.setupSeen) document.getElementById('setupPanel').classList.remove('hidden');
+  dbReady = true;
 }
 let saveTimer = null;
 function saveDB(){
@@ -1032,6 +1189,20 @@ function saveDB(){
   }, 400);
 }
 function getLevel(){ return document.getElementById('level').value; }
+// Android can freeze or kill an installed app moments after you switch away: write immediately.
+let dbReady = false;
+function flushDB(){
+  try{
+    if (!dbReady || !DB || !DB.profiles) return;
+    clearTimeout(saveTimer);
+    P().level = document.getElementById('level').value;
+    const str = JSON.stringify(DB);
+    if (window.storage) window.storage.set('rozmova-data', str);
+    else if (window.localStorage) localStorage.setItem('rozmova-data', str);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'hidden') flushDB(); });
+window.addEventListener('pagehide', flushDB);
 
 /* ================= voices / TTS ================= */
 let uaVoices = [], allVoices = [];
@@ -1053,27 +1224,25 @@ function pickVoice(){
 
   const s = document.getElementById('voiceStatus');
   const srOk = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const tn = LC().targetName;
   let html = '';
   if (uaVoice && isUk){
     if (uaVoices.length > 1){
-      html += '🔊 ' + LC().targetName + ' voice: <select id="voiceSel" style="font-size:.78rem;padding:3px 6px;border-radius:8px;border:1px solid var(--line)">' +
+      html += tf('voiceOf', {l:tn}) + '<select id="voiceSel" style="font-size:.78rem;padding:3px 6px;border-radius:8px;border:1px solid var(--line)">' +
         uaVoices.map(v=>`<option ${v.name===uaVoice.name?'selected':''}>${esc(v.name)}</option>`).join('') +
         '</select>';
     } else {
-      html += '🔊 ' + LC().targetName + ' voice: ' + esc(uaVoice.name) + '.';
+      html += tf('voiceOf', {l:tn}) + esc(uaVoice.name) + '.';
     }
   } else if (uaVoice){
-    html += '🔊 Using <b>' + esc(uaVoice.name) + '</b> (manual choice — not a dedicated Ukrainian voice, pronunciation may be off). ' +
-      '<button class="btn ghost" style="font-size:.75rem" onclick="clearVoiceChoice()">✕ Use native Ukrainian audio instead</button>';
+    html += tf('voiceManual', {v:esc(uaVoice.name), l:tn}) +
+      '<button class="btn ghost" style="font-size:.75rem" onclick="clearVoiceChoice()">' + tf('voiceManualBtn', {l:tn}) + '</button>';
   } else {
-    html += remoteBlocked
-      ? '🔊 This environment blocks in-app audio streaming, so Listen buttons update <b>one reusable Google Translate window</b> with native Ukrainian audio — snap it beside the app.'
-      : '🔊 No Ukrainian voice in this browser — Listen buttons play <b>native Ukrainian audio streamed from Google Translate</b> instead (a tab opens only if streaming is blocked).';
+    html += remoteBlocked ? tf('voiceNoneRemote', {l:tn}) : tf('voiceNone', {l:tn});
   }
-  html += srOk ? ' 🎤 Speech recognition ready.'
-    : ' ⚠️ No speech recognition in this browser — use Chrome or Edge. You can still type in Chat.';
-  html += ' <button class="btn ghost" style="font-size:.75rem" onclick="rescanVoices()">↻ Re-scan</button>';
-  html += ' <button class="btn ghost" style="font-size:.75rem" onclick="toggleVoiceDebug()">🔍 All voices (' + allVoices.length + ')</button>';
+  html += srOk ? T('srReady') : T('srNone');
+  html += ' <button class="btn ghost" style="font-size:.75rem" onclick="rescanVoices()">' + T('rescanBtn') + '</button>';
+  html += ' <button class="btn ghost" style="font-size:.75rem" onclick="toggleVoiceDebug()">' + tf('allVoicesBtn', {n:allVoices.length}) + '</button>';
   s.innerHTML = html;
   s.className = (uaVoice && isUk && srOk) ? 'status' : 'status bad';
   const sel = document.getElementById('voiceSel');
@@ -1089,17 +1258,17 @@ function toggleVoiceDebug(){
 function renderVoiceDebug(){
   const d = document.getElementById('voiceDebug');
   if (!allVoices.length){
-    d.innerHTML = '<b>No voices reported at all.</b> This environment likely blocks speechSynthesis. Open claude.ai in the Microsoft Edge browser on Windows and reopen this app.';
+    d.innerHTML = T('voiceDbgNone');
     return;
   }
   const isUkV = v => ((v.lang||'').toLowerCase().replace('_','-').startsWith(LC().t2));
   const sorted = [...allVoices].sort((a,b)=>
     (isUkV(b)?1:0)-(isUkV(a)?1:0) || (a.lang||'').localeCompare(b.lang||'') || a.name.localeCompare(b.name));
-  d.innerHTML = '<b>Every voice this browser reports</b> — tap “Use” to force one (Multilingual voices usually handle Ukrainian):<br>' +
+  d.innerHTML = tf('voiceDbgHead', {l:LC().targetName}) + '<br>' +
     sorted.map(v =>
       `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #efdfae">
         <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.name)} <i>(${esc(v.lang||'?')})</i>${v.name===(uaVoice&&uaVoice.name)?' ✓':''}</span>
-        <button class="btn ghost" style="font-size:.72rem;flex-shrink:0" onclick="useVoice('${esc(v.name).replace(/'/g,"\\'")}')">Use</button>
+        <button class="btn ghost" style="font-size:.72rem;flex-shrink:0" onclick="useVoice('${esc(v.name).replace(/'/g,"\\'")}')">${esc(T('useBtn'))}</button>
       </div>`).join('');
 }
 function useVoice(name){
@@ -1115,7 +1284,6 @@ function clearVoiceChoice(){
 
 /* ================= environment / standalone mode ================= */
 let navBeforeSetup = null;
-let homeMicShown = false;
 function toggleSetup(){
   const panel = document.getElementById('setupPanel');
   panel.classList.toggle('hidden');
@@ -1128,25 +1296,24 @@ function toggleSetup(){
 function renderEnvStatus(){
   const d = document.getElementById('envStatus');
   const hint = document.getElementById('setupHint');
-  hint.textContent = (!inArtifact() && !DB.apiKey) ? '· add AI key' : '';
+  hint.textContent = (!inArtifact() && !DB.apiKey) ? '· ' + T('addKey') : '';
   if (inArtifact()){ d.classList.add('hidden'); return; }
   d.classList.remove('hidden');
   if (DB.apiKey){
-    d.innerHTML = '🖥️ Standalone mode — AI tutor connected via your API key ✓ ' +
-      '<button class="btn ghost" style="font-size:.75rem" onclick="removeApiKey()">✕ Remove key</button>';
+    d.innerHTML = T('envOn') +
+      '<button class="btn ghost" style="font-size:.75rem" onclick="removeApiKey()">' + T('removeKeyBtn') + '</button>';
   } else {
-    d.innerHTML = '🖥️ <b>Standalone mode</b> (opened as a file): pronunciation audio and the mic work, but the AI tutor needs an Anthropic API key. ' +
-      'Get one at <b>console.anthropic.com</b> → API keys, then paste it here: ' +
+    d.innerHTML = T('envOffA') +
       '<span style="white-space:nowrap"><input id="apiKeyInput" type="password" placeholder="sk-ant-..." style="font-size:.78rem;padding:4px 8px;border-radius:8px;border:1px solid var(--line);width:180px"> ' +
-      '<button class="btn ghost" style="font-size:.75rem" onclick="saveApiKey()">Save</button></span> ' +
-      'Or open the app inside claude.ai (in Edge) — no key needed there.';
+      '<button class="btn ghost" style="font-size:.75rem" onclick="saveApiKey()">' + T('keySaveBtn') + '</button></span> ' +
+      T('envOffB');
   }
 }
 function saveApiKey(){
   const v = (document.getElementById('apiKeyInput').value || '').trim();
   if (!v) return;
   DB.apiKey = v; saveDB(); renderEnvStatus();
-  setMicLabel('API key saved — the AI tutor is live. It stays only on this computer.');
+  setMicLabel(T('keySaved'));
 }
 function removeApiKey(){ DB.apiKey = null; saveDB(); renderEnvStatus(); }
 function tutorErrorMsg(){
@@ -1190,8 +1357,8 @@ document.addEventListener('keydown', warmUpVoices, {once:true});
 function rescanVoices(){
   warmedUp = false;
   warmUpVoices();
-  setMicLabel('Re-scanning voices…');
-  setTimeout(()=>{ setMicLabel('Tap to speak'); }, 2600);
+  setMicLabel(T('rescanning'));
+  setTimeout(()=>{ setMicLabel(T('tapToSpeak')); }, 2600);
 }
 function speedMult(){ return (DB.voiceSpeed || 100) / 100; }
 function setVoiceSpeed(v){
@@ -1287,7 +1454,6 @@ function stopMicNoGrade(){
   try{ if (recognition) recognition.abort ? recognition.abort() : recognition.stop(); }catch(e){}
 }
 async function toggleMic(){
-  if (document.body.classList.contains('is-home') && !listening){ tabGo('practice'); return; }
   if (listening){ micStopRequested = true; try{recognition && recognition.stop();}catch(e){} return; }
   await ensureMicPermission();
   // Stop any playback and give the audio pipeline a moment, so the tail of the
@@ -1298,7 +1464,7 @@ async function toggleMic(){
   await new Promise(r=>setTimeout(r, 220));
   const lang = (mode === 'chat') ? speakLang : LC().target;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){ setMicLabel('Speech recognition unavailable — use Chrome/Edge, or type in Chat.'); return; }
+  if (!SR){ setMicLabel(T('srUnavailable')); return; }
   recognition = new SR();
   recognition.lang = lang;
   recognition.interimResults = true;
@@ -1405,8 +1571,8 @@ async function toggleMic(){
       listening = false;
       document.getElementById('micBtn').classList.remove('listening');
       setMicLabel(e.error === 'audio-capture'
-        ? 'No microphone found — check your device.'
-        : 'Microphone blocked — allow mic access in your browser.');
+        ? T('noMic')
+        : T('micBlocked'));
       return;
     }
     // Silence means the speaker is done - never resume on it, with or
@@ -1472,7 +1638,7 @@ function handleSpeech(text){
   else if (mode === 'quiz' && quizState && currentPhrase) gradeCurrent(text, 'quizFb');
   else if (mode === 'review' && review) gradeCurrent(text, 'reviewFb');
   else if (currentPhrase) gradeCurrent(text, mode === 'lessons' ? 'lessonFb' : mode === 'alphabet' ? 'alphaFb' : mode === 'culture' ? 'cultureFb' : mode === 'twisters' ? 'twisterFb' : 'practiceFb');
-  else setMicLabel(mode === 'alphabet' ? 'Tap a letter first, then say its example word.' : 'Pick a phrase first, then tap to speak.');
+  else setMicLabel(mode === 'alphabet' ? T('tapLetterFirst') : T('pickPhraseFirst'));
 }
 
 /* ================= Claude API ================= */
@@ -1499,12 +1665,20 @@ async function callClaude(system, messages){
   }
   throw lastErr;
 }
+const MODELS = ['claude-sonnet-5-5', 'claude-sonnet-4-6'];   // newest first; the next one is used if a model is retired
 async function callClaudeOnce(headers, system, messages){
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method:'POST',
-    headers,
-    body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000, system, messages })
-  });
+  const order = (DB.model && MODELS.indexOf(DB.model) >= 0) ? [DB.model].concat(MODELS.filter(m=>m!==DB.model)) : MODELS;
+  let res = null;
+  for (let i = 0; i < order.length; i++){
+    res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers,
+      body: JSON.stringify({ model:order[i], max_tokens:1500, system, messages })
+    });
+    if (res.status === 404 && i < order.length - 1) continue;      // retired or not enabled for this key: try the next
+    if (res.ok && DB.model !== order[i]){ DB.model = order[i]; saveDB(); }
+    break;
+  }
   if (!res.ok){
     const err = new Error('API ' + res.status);
     if (res.status === 401 || res.status === 403 || res.status === 400) err.fatal = true;
@@ -1522,7 +1696,23 @@ async function callClaudeOnce(headers, system, messages){
 
 /* ================= SRS deck ================= */
 function findCard(ua){ return P().deck.find(c => c.ua === ua); }
+function sanitizeDecks(){
+  // A malformed AI reply once could leave a card with no phrase, which crashed the Words screen.
+  try{
+    Object.keys(DB.profiles || {}).forEach(k=>{
+      const pr = DB.profiles[k];
+      if (!pr || !Array.isArray(pr.deck)) return;
+      pr.deck = pr.deck.filter(c => c && typeof c.ua === 'string' && c.ua.trim()).map(c=>{
+        if (typeof c.en !== 'string') c.en = '';
+        if (typeof c.translit !== 'string') c.translit = '';
+        if (!c.id) c.id = Date.now() + Math.random().toString(36).slice(2,6);
+        return c;
+      });
+    });
+  }catch(e){ console.error('sanitizeDecks', e); }
+}
 function upsertCard(p, theme){
+  if (!p || typeof p.ua !== 'string' || !p.ua.trim()) return null;
   let c = findCard(p.ua);
   if (!c){
     c = { id: Date.now() + Math.random().toString(36).slice(2,6),
@@ -1681,7 +1871,7 @@ async function gradeCurrent(heard, fbId){
     if (fbId==='lessonFb' && lesson) lesson.graded = true;
   updateDockNext();
   const card = upsertCard(currentPhrase, currentPhrase.theme);
-    applyScore(card, r.score);
+    if (card) applyScore(card, r.score);
     if (mode === 'lessons' && lesson) lesson.scores[lesson.idx] = r.score;
     if (mode === 'review' && review){
       reviewGraded = true; updateDockNext();
@@ -1801,6 +1991,7 @@ function applyRestore(incoming){
   try{
     DB = incoming;
     migrateDB();
+    sanitizeDecks();
     saveDB();
     document.getElementById('level').value = P().level || 'absolute beginner';
     applyLang();
@@ -1874,7 +2065,16 @@ function backupAll(){
 
 /* ================= shared: fuzzy match for dictation/grammar ================= */
 function normStr(t){
-  return (t||'').toLowerCase().replace(/[.,!?;:\u2019'"\u2013\u2014()]/g,'').replace(/\s+/g,' ').trim();
+  return (t||'').normalize('NFC').toLowerCase().replace(/[\u0300\u0301]/g,'')
+    .replace(/[.,!?;:\u2019\u2018\u02bc`\u00b4'"\u2013\u2014\u2026()\u00ab\u00bb]/g,'').replace(/\s+/g,' ').trim();
+}
+// Drills test endings (книга / книгу), so a single wrong letter must not pass.
+// Typos are forgiven only in long answers.
+function drillOK(ans, key){
+  const a = normStr(ans), k = normStr(key);
+  if (!a) return false;
+  if (a === k) return true;
+  return k.length >= 14 && simRatio(a, k) >= 0.92;
 }
 function simRatio(a,b){
   a=normStr(a); b=normStr(b);
@@ -2043,10 +2243,9 @@ function showDrill(){
 function checkDrill(){
   const dr=grammarLesson.data.drills[grammarLesson.idx];
   const ans=(document.getElementById('drillInput')||{}).value||'';
-  const r=simRatio(ans,dr.a);
-  const good=r>=0.8;
+  const good=drillOK(ans,dr.a);
   document.getElementById('drillResult').innerHTML =
-    (good?`<span style="color:var(--good)">✓ ${T('correct')}!</span> `:`<span style="color:var(--warn)">✗</span> `)+
+    (good?`<span class="dr-ok">✓ ${T('correct')}!</span> `:`<span class="dr-bad">✗</span> `)+
     `<b>${esc(dr.a)}</b>`+(dr.hint&&!good?`<br><span class="small-label">💡 ${esc(dr.hint)}</span>`:'')+
     `<div><button class="btn" style="margin-top:8px" onclick="nextDrill()">${T('next')}</button></div>`;
   if(good){ bumpStreak(); logActivity(); saveDB(); }
@@ -2057,6 +2256,7 @@ function nextDrill(){ grammarLesson.idx++; showDrill(); }
 let quizState = null;
 function shuffleArr(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t;} return a; }
 function pickN(a,n){ return shuffleArr(a).slice(0,Math.max(0,n)); }
+function uniqBy(a,f){ const seen=new Set(); return a.filter(x=>{ const k=normStr(String(f(x)==null?'':f(x))); if (seen.has(k)) return false; seen.add(k); return true; }); }
 // Weight toward what was learned recently and what is still shaky.
 function recentCards(limit){
   const now=Date.now();
@@ -2085,7 +2285,7 @@ function buildQuiz(n){
   // --- My Words / Lessons: meaning ---
   if (withEn.length>=4){
     pickN(withEn,3).forEach(c=>{
-      const others=pickN(withEn.filter(x=>x.ua!==c.ua && x.en!==c.en),3);
+      const others=pickN(uniqBy(uniqBy(withEn.filter(x=>normStr(x.ua)!==normStr(c.ua) && normStr(x.en)!==normStr(c.en)),x=>x.en),x=>x.ua),3);
       if (others.length<3) return;
       const opts=shuffleArr([{t:c.en,ok:true,why:''}].concat(
         others.map(o=>({t:o.en,ok:false,why:T('qWhyMeans').replace('%w',o.ua).replace('%m',o.en)}))));
@@ -2095,7 +2295,7 @@ function buildQuiz(n){
     });
     // --- reverse direction ---
     pickN(withEn,2).forEach(c=>{
-      const others=pickN(withEn.filter(x=>x.ua!==c.ua && x.en!==c.en),3);
+      const others=pickN(uniqBy(uniqBy(withEn.filter(x=>normStr(x.ua)!==normStr(c.ua) && normStr(x.en)!==normStr(c.en)),x=>x.en),x=>x.ua),3);
       if (others.length<3) return;
       const opts=shuffleArr([{t:c.ua,ok:true,why:''}].concat(
         others.map(o=>({t:o.ua,ok:false,why:T('qWhyMeans').replace('%w',o.ua).replace('%m',o.en)}))));
@@ -2115,7 +2315,7 @@ function buildQuiz(n){
   const A=(alphaData()||[]).filter(a=>a && a.L && a.s);
   if (A.length>=4){
     pickN(A,2).forEach(a=>{
-      const others=pickN(A.filter(x=>x.L!==a.L && x.s!==a.s),3);
+      const others=pickN(uniqBy(A.filter(x=>x.L!==a.L && x.s!==a.s),x=>x.L),3);
       if (others.length<3) return;
       const opts=shuffleArr([{t:a.L,ok:true,why:''}].concat(
         others.map(o=>({t:o.L,ok:false,why:T('qWhySound').replace('%L',o.L).replace('%s',o.s)}))));
@@ -2129,7 +2329,7 @@ function buildQuiz(n){
   const G=grammarDrillPool();
   if (G.length>=4){
     pickN(G,2).forEach(item=>{
-      const others=pickN(G.filter(x=>x.dr.a!==item.dr.a),3);
+      const others=pickN(uniqBy(G.filter(x=>normStr(x.dr.a)!==normStr(item.dr.a)),x=>x.dr.a),3);
       if (others.length<3) return;
       const opts=shuffleArr([{t:item.dr.a,ok:true,why:''}].concat(
         others.map(o=>({t:o.dr.a,ok:false,why:T('qWhyDrill').replace('%q',o.dr.q)}))));
@@ -2459,13 +2659,14 @@ async function getMusic(){
     renderMusic(r);
   }catch(e){ document.getElementById('musicWrap').innerHTML='<div class="empty">'+esc(tutorErrorMsg())+'</div>'; }
 }
+function musicTypeLabel(t){ const m = T('musicTypes') || {}; const k = String(t || '').toLowerCase().trim(); return m[k] || (t || ''); }
 function renderMusic(list){
   const w=document.getElementById('musicWrap'); if(!w) return;
   w.innerHTML=(list||[]).map(it=>
     '<div class="card" style="text-align:left">'+
       '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'+
         '<div class="ua-big" style="font-size:1.05rem;text-align:left;margin:0">'+esc(it.name)+'</div>'+
-        '<span class="small-label" style="white-space:nowrap">'+esc(it.type||'')+'</span></div>'+
+        '<span class="small-label" style="white-space:nowrap">'+esc(musicTypeLabel(it.type))+'</span></div>'+
       '<div class="en" style="margin:6px 0 10px">'+esc(it.why||'')+'</div>'+
       '<button class="btn" onclick="findMusic('+JSON.stringify(it.q||it.name).replace(/"/g,'&quot;')+')">\u25b6 '+T('musicFind')+'</button>'+
     '</div>').join('') || ('<div class="empty">'+esc(T('musicNone'))+'</div>');
@@ -2748,6 +2949,7 @@ async function newPhrase(){
         `Return JSON exactly: {"ua":"${LC().targetName} text","translit":"${translitSpec()}","en":"${LC().helperName} meaning","hint":"one short pronunciation or grammar tip written in ${LC().helperName}"}`
       }]
     );
+    if (!p || typeof p.ua !== 'string' || !p.ua.trim()) throw new Error('bad reply');
     P().usedPhrases.push(p.ua); saveDB();
     currentPhrase = p;
     document.getElementById('practicePhraseWrap').innerHTML = phraseCardHtml(p, 'practiceFb');
@@ -2756,7 +2958,7 @@ async function newPhrase(){
     document.getElementById('practicePhraseWrap').innerHTML =
       '<div class="empty">' + esc(tutorErrorMsg()) + '</div>';
   }finally{
-    btn.disabled = false; btn.textContent = 'New phrase';
+    btn.disabled = false; btn.textContent = T('newPhrase');
   }
 }
 
@@ -2929,9 +3131,9 @@ function renderBadges(){
   P().badges=P().badges||[];
   g.innerHTML=BADGES.map(b=>{
     const earned=P().badges.indexOf(b.id)>=0;
-    return '<div title="'+esc(T(b.key))+'" style="text-align:center;opacity:'+(earned?1:.28)+';filter:'+(earned?'none':'grayscale(1)')+'">'+
-      '<div style="font-size:1.7rem">'+b.icon+'</div>'+
-      '<div class="small-label" style="font-size:.58rem;line-height:1.1">'+esc(T(b.key))+'</div></div>';
+    return '<div title="'+esc(T(b.key))+'" style="text-align:center">'+
+      '<div style="font-size:1.7rem;opacity:'+(earned?1:.3)+';filter:'+(earned?'none':'grayscale(1)')+'">'+b.icon+'</div>'+
+      '<div class="small-label" style="font-size:.6rem;line-height:1.15;'+(earned?'font-weight:600;color:var(--ink)':'')+'">'+esc(T(b.key))+'</div></div>';
   }).join('');
 }
 
@@ -3010,10 +3212,211 @@ function navProgressPct(){
   if (mode==='quiz' && quizState) return (Math.min(quizState.idx+1, quizState.qs.length)/Math.max(1,quizState.qs.length))*100;
   return 0;
 }
+
+/* ---------- v42: the due strip's new spot, and the word of the day ---------- */
+function placeDueStrip(){
+  const el = document.getElementById('dueStrip'), tabs = document.getElementById('tabStrip'), menu = document.getElementById('navMenu');
+  if (!el || !tabs || !menu) return;
+  const top = (DB.nav||'grid') === 'grid';
+  if (top){ if (el.nextElementSibling !== tabs) tabs.parentNode.insertBefore(el, tabs); }
+  else if (el.parentNode !== menu.parentNode){ menu.parentNode.insertBefore(el, menu); }
+  el.classList.toggle('due-top', top);
+}
+const WOTD_UK = [
+  ['Рушник','roosh-NYK','embroidered towel'],
+  ['Борщ','borshch','beet soup'],
+  ['Вишиванка','vy-shy-VAHN-ka','embroidered shirt'],
+  ['Калина','ka-LY-na','viburnum (guelder rose)'],
+  ['Писанка','PY-sahn-ka','painted egg'],
+  ['Соняшник','SOH-nyash-nyk','sunflower'],
+  ['Хата','KHAH-ta','village house'],
+  ['Вареники','va-REH-ny-ky','dumplings'],
+  ['Дякую','DYAH-koo-yoo','thank you'],
+  ['Привіт','pry-VEET','hi'],
+  ['Мова','MOH-va','language'],
+  ['Книга','KNY-ha','book'],
+  ['Вода','voh-DAH','water'],
+  ['Хліб','khleeb','bread'],
+  ['Сир','syr','cheese'],
+  ['Молоко','moh-loh-KOH','milk'],
+  ['Кава','KAH-va','coffee'],
+  ['Чай','chai','tea'],
+  ['Яблуко','YAHB-loo-koh','apple'],
+  ['Місто','MEE-stoh','city'],
+  ['Дім','deem','home, house'],
+  ['Друг','drooh','friend (male)'],
+  ['Сімʼя','see-MYAH','family'],
+  ['Сонце','SOHN-tse','sun'],
+  ['Зірка','ZEER-ka','star'],
+  ['Небо','NEH-boh','sky'],
+  ['Річка','REECH-ka','river'],
+  ['Гора','hoh-RAH','mountain'],
+  ['Ліс','lees','forest'],
+  ['Квітка','KVEET-ka','flower'],
+  ['Пшениця','psheh-NY-tsya','wheat'],
+  ['Поле','POH-leh','field'],
+  ['Лелека','leh-LEH-ka','stork'],
+  ['Собака','soh-BAH-ka','dog'],
+  ['Кіт','keet','cat'],
+  ['Любов','lyoo-BOHV','love'],
+  ['Мир','myr','peace'],
+  ['Надія','na-DEE-ya','hope'],
+  ['Радість','RAH-deest','joy'],
+  ['Воля','VOH-lya','freedom, will'],
+  ['Сніг','sneeh','snow'],
+  ['Дощ','doshch','rain'],
+  ['Вітер','VEE-ter','wind'],
+  ['Ранок','RAH-nok','morning'],
+  ['Вечір','VEH-cheer','evening'],
+  ['Ніч','neech','night'],
+  ['День','den','day'],
+  ['Тиждень','TYZH-den','week'],
+  ['Рік','reek','year'],
+  ['Час','chas','time'],
+  ['Дорога','doh-ROH-ha','road'],
+  ['Міст','meest','bridge'],
+  ['Серце','SEHR-tse','heart'],
+  ['Рука','roo-KAH','hand, arm'],
+  ['Пісня','PEES-nya','song'],
+  ['Танець','TAH-nets','dance'],
+  ['Свято','SVYAH-toh','holiday, celebration'],
+  ['Весна','ves-NAH','spring'],
+  ['Літо','LEE-toh','summer'],
+  ['Осінь','OH-seen','autumn'],
+  ['Зима','zy-MAH','winter'],
+  ['Смачного','smach-NOH-ho','bon appétit'],
+  ['Гарний','HAR-nyy','beautiful, handsome'],
+  ['Великий','veh-LY-kyy','big'],
+  ['Новий','NOH-vyy','new'],
+  ['Добре','DOH-breh','good, well'],
+  ['Дуже','DOO-zheh','very'],
+  ['Школа','SHKOH-la','school'],
+  ['Вчитель','VCHY-tel','teacher'],
+  ['Робота','roh-BOH-ta','work, job'],
+  ['Їжа','YEE-zha','food'],
+  ['Вікно','veek-NOH','window'],
+  ['Двері','DVEH-ree','door'],
+  ['Ключ','klyooch','key'],
+  ['Гроші','HROH-shee','money']
+];
+const WOTD_EN = [
+  ['Towel','ТАУ-ел','рушник'],
+  ['Water','ВО-тер','вода'],
+  ['Bread','БРЕД','хліб'],
+  ['Friend','ФРЕНД','друг'],
+  ['Home','ХОУМ','дім'],
+  ['Window','ВІН-доу','вікно'],
+  ['Door','ДОР','двері'],
+  ['Table','ТЕЙ-бл','стіл'],
+  ['Book','БУК','книга'],
+  ['Coffee','КО-фі','кава'],
+  ['Tea','ТІ','чай'],
+  ['Milk','МІЛК','молоко'],
+  ['Apple','Е-пл','яблуко'],
+  ['Morning','МОР-нінг','ранок'],
+  ['Evening','ІВ-нінг','вечір'],
+  ['Night','НАЙТ','ніч'],
+  ['Day','ДЕЙ','день'],
+  ['Week','ВІК','тиждень'],
+  ['Year','ЙІР','рік'],
+  ['Time','ТАЙМ','час'],
+  ['Money','МА-ні','гроші'],
+  ['Work','ВЕРК','робота'],
+  ['School','СКУЛ','школа'],
+  ['Teacher','ТІ-чер','вчитель'],
+  ['City','СІ-ті','місто'],
+  ['Street','СТРІТ','вулиця'],
+  ['Road','РОУД','дорога'],
+  ['Bridge','БРІДЖ','міст'],
+  ['River','РІ-вер','річка'],
+  ['Mountain','МАУН-тин','гора'],
+  ['Forest','ФО-рест','ліс'],
+  ['Flower','ФЛАУ-ер','квітка'],
+  ['Sun','САН','сонце'],
+  ['Star','СТАР','зірка'],
+  ['Sky','СКАЙ','небо'],
+  ['Rain','РЕЙН','дощ'],
+  ['Snow','СНОУ','сніг'],
+  ['Wind','ВІНД','вітер'],
+  ['Spring','СПРІНГ','весна'],
+  ['Summer','СА-мер','літо'],
+  ['Autumn','О-тем','осінь'],
+  ['Winter','ВІН-тер','зима'],
+  ['Family','ФЕ-мі-лі','сімʼя'],
+  ['Love','ЛАВ','любов'],
+  ['Peace','ПІС','мир'],
+  ['Hope','ХОУП','надія'],
+  ['Happy','ХЕ-пі','щасливий'],
+  ['Hello','хе-ЛОУ','привіт'],
+  ['Goodbye','ґуд-БАЙ','до побачення'],
+  ['Please','ПЛІЗ','будь ласка'],
+  ['Sorry','СО-рі','вибачте'],
+  ['Welcome','ВЕЛ-кам','ласкаво просимо'],
+  ['Dog','ДОГ','собака'],
+  ['Cat','КЕТ','кіт'],
+  ['Bird','БЕРД','птах'],
+  ['Heart','ХАРТ','серце'],
+  ['Hand','ХЕНД','рука']
+];
+let wotdCur = null;
+function wotdPick(d){
+  const list = DB.dir === 'en' ? WOTD_EN : WOTD_UK;
+  d = d || new Date();
+  const n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return list[((n % list.length) + list.length) % list.length];
+}
+function wotdSyncSave(){
+  const b = document.getElementById('wotdSave'); if (!b || !wotdCur) return;
+  let saved = false; try{ saved = !!findCard(wotdCur[0]); }catch(e){}
+  b.setAttribute('aria-pressed', saved ? 'true' : 'false');
+  b.setAttribute('aria-label', T(saved ? 'wotdSaved' : 'wotdSave'));
+  b.title = T(saved ? 'wotdSaved' : 'wotdSave');
+}
+function fitWotd(){
+  const root = document.getElementById('wotd'), box = document.getElementById('wotdW'), w = document.getElementById('wotdWord'),
+        tr = document.getElementById('wotdTr'), tr2 = document.getElementById('wotdTr2');
+  if (!root || !box || !w || !box.offsetParent) return;   // hidden (not on the home screen): nothing to measure
+  root.classList.remove('two'); tr.hidden = false; tr2.hidden = true;
+  let fs = 21; w.style.fontSize = fs + 'px';
+  const over = () => box.scrollWidth > box.clientWidth + 0.5;
+  while (over() && fs > 18){ fs--; w.style.fontSize = fs + 'px'; }       // a little smaller is fine...
+  if (over()){                                                             // ...otherwise the respelling drops to the line below
+    root.classList.add('two'); tr.hidden = true; tr2.hidden = false;
+    fs = 21; w.style.fontSize = fs + 'px';
+    while (over() && fs > 14){ fs--; w.style.fontSize = fs + 'px'; }
+  }
+}
+function renderWotd(d){
+  const box = document.getElementById('wotd'); if (!box) return;
+  const w = wotdPick(d); wotdCur = w;
+  const word = document.getElementById('wotdWord');
+  word.textContent = w[0]; word.lang = LC().t2;
+  document.getElementById('wotdTr').textContent = w[1];
+  document.getElementById('wotdTr2').textContent = w[1] + ' \u00b7';
+  document.getElementById('wotdGloss').textContent = w[2];
+  document.getElementById('wotdLab1').textContent = T('wotdLab1');
+  document.getElementById('wotdLab2').textContent = T('wotdLab2');
+  document.getElementById('wotdSay').setAttribute('aria-label', T('wotdSay'));
+  wotdSyncSave();
+  fitWotd();
+}
+function wotdSpeak(){ if (wotdCur) speakUa(wotdCur[0], 0.85); }
+function wotdSave(){
+  if (!wotdCur || findCard(wotdCur[0])) return;
+  upsertCard({ ua:wotdCur[0], translit:wotdCur[1], en:wotdCur[2], hint:null }, 'wotd');
+  saveDB(); renderWords(); renderStats(); wotdSyncSave();
+}
+try{   // the web fonts arrive after first paint and are wider than the fallback: measure again once they land
+  if (document.fonts){ document.fonts.addEventListener('loadingdone', ()=>fitWotd()); document.fonts.ready.then(()=>fitWotd()); }
+}catch(e){}
+{ let wotdT = 0; window.addEventListener('resize', ()=>{ clearTimeout(wotdT); wotdT = setTimeout(fitWotd, 120); }); }
 function updateDueStrip(){
   const el = document.getElementById('dueStrip'); if (!el) return;
+  placeDueStrip();
   let n = 0; try{ n = dueCards().length; }catch(e){}
-  const show = n>0 && mode==='lessons' && !lesson && navOpen && (DB.nav||'grid')!=='menu';
+  const style = DB.nav||'grid';
+  // tile home: always shown while something is due. (Old tab-bar layout keeps its Lessons-only rule.)
+  const show = n>0 && navOpen && style!=='menu' && (style==='grid' || (mode==='lessons' && !lesson));
   el.classList.toggle('hidden', !show);
   if (!show) return;
   document.getElementById('dueN').textContent = n;
@@ -3065,6 +3468,21 @@ function syncHistory(){
     else { const k = navDepth - want; navDepth = want; histIgnore = true; setTimeout(()=>{ histIgnore=false; }, 700); history.go(-k); }
   }catch(e){ histIgnore=false; }
 }
+/* A phone keeps the app alive overnight: when the day changes, refresh what depends on it. */
+let shownDay = dayStr(0);
+function onResume(){
+  const d = dayStr(0);
+  if (d === shownDay) return;
+  shownDay = d;
+  try{
+    renderStreak(); renderStats();
+    if (typeof updateDueStrip === 'function') updateDueStrip();
+    if (document.body.classList.contains('is-home')) renderWotd();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'visible') onResume(); });
+window.addEventListener('focus', onResume);
+setInterval(onResume, 60000);
 window.addEventListener('popstate', ev=>{
   const target = (ev.state && typeof ev.state.rz==='number') ? ev.state.rz : 0;
   if (histIgnore){ histIgnore=false; navDepth = target; syncHistory(); return; }
@@ -3117,10 +3535,8 @@ function applyNav(){
     }).join('');
   }
   updateDueStrip();
-  { const home = (style==='grid' && !collapsed);
-    document.body.classList.toggle('is-home', home);
-    if (home){ setMicLabel(T('homeMic')); homeMicShown = true; }
-    else if (homeMicShown){ homeMicShown = false; setMicLabel(micLabelFor(mode)); } }
+  document.body.classList.toggle('is-home', style==='grid' && !collapsed);
+  if (style==='grid' && !collapsed){ try{ renderWotd(); }catch(e){} }
   syncHistory();
   // reflect current nav choice on the setup buttons
   ['grid','menu','tabs'].forEach(v=>{
@@ -3166,7 +3582,7 @@ function setSpeakLang(l){
 }
 
 /* ================= STREAK ================= */
-function dayStr(offset){ return new Date(Date.now() + (offset||0)*DAY).toLocaleDateString('en-CA'); }
+function dayStr(offset){ const d = new Date(); d.setDate(d.getDate() + (offset||0)); return d.toLocaleDateString('en-CA'); }   // calendar math, so the hour after a DST change can't break a streak
 function bumpStreak(){
   const today = dayStr(0), yesterday = dayStr(-1);
   if (DB.streak.last === today) return;
@@ -3280,13 +3696,13 @@ function selectLetter(i){
       <div class="row" style="margin-top:16px;margin-bottom:0">
         <button class="btn" onclick="speakUa('${esc(DB.dir==='en' ? a.w : a.n)}', 0.8)">🔊 ${DB.dir==='en' ? T('soundBtn') : T('letterNameBtn')}</button>
         <button class="btn" onclick="speakUa('${esc(a.w)}', 0.9)">${T('wordBtn')}</button>
-        <button class="btn" onclick="speakUa('${esc(a.w)}', 0.6)">🐢 Slow</button>
+        <button class="btn" onclick="speakUa('${esc(a.w)}', 0.6)">🐢 ${T('slowWord')}</button>
       </div>
     </div>
     <div class="card feedback hidden" id="alphaFb">
-      <div class="eyebrow">Your attempt</div>
-      <div class="score-line"><div class="score-num" id="alphaFbScore">–</div><div class="small-label">out of 100</div></div>
-      <div class="heard">I heard: <b id="alphaFbHeard"></b></div>
+      <div class="eyebrow">${T('attempt')}</div>
+      <div class="score-line"><div class="score-num" id="alphaFbScore">–</div><div class="small-label">${T('outOf')}</div></div>
+      <div class="heard">${T('heard')} <b id="alphaFbHeard"></b></div>
       <div class="fb-text" id="alphaFbText"></div>
     </div>`;
   document.getElementById('alphaDetail').scrollIntoView({behavior:'smooth', block:'nearest'});
@@ -3304,6 +3720,7 @@ function startAlphaQuiz(){
   nextQuizQ();
 }
 function nextQuizQ(){
+  if (!quiz) return;
   const data = alphaData();
   const pool = data.map((a,i)=>a.noQuiz ? -1 : i).filter(i=>i>=0);
   const idx = pool[Math.floor(Math.random()*pool.length)];
@@ -3320,7 +3737,7 @@ function nextQuizQ(){
       <div class="en" style="margin-bottom:4px">${T('quizQ')}</div>
       <div class="row" style="margin:12px 0 0">
         <button class="btn" onclick="speakUa('${esc(a.w)}', 0.85)">${T('playAgain')}</button>
-        <button class="btn" onclick="speakUa('${esc(a.w)}', 0.6)">🐢 Slow</button>
+        <button class="btn" onclick="speakUa('${esc(a.w)}', 0.6)">🐢 ${T('slowWord')}</button>
         <button class="btn ghost" onclick="endAlphaQuiz()">${T('doneBtn')}</button>
       </div>
       <div class="quiz-opts">
@@ -3339,7 +3756,7 @@ function answerQuiz(j){
   if (!correct) document.getElementById('qo'+j).classList.add('wrong');
   const a = alphaData()[quiz.answer];
   setMicLabel((correct ? '✓ ' : '✗ ') + a.w + ' (' + a.we + ') ' + T('startsWith') + ' ' + (DB.dir==='en' ? a.n.split(' ')[0] : a.L.split(' ')[0]));
-  setTimeout(()=>{ quiz.answered = false; nextQuizQ(); }, 1400);
+  setTimeout(()=>{ if (!quiz) return; quiz.answered = false; nextQuizQ(); }, 1400);
 }
 function endAlphaQuiz(){
   document.getElementById('alphaQuiz').classList.add('hidden');
@@ -3366,15 +3783,15 @@ function exportCSV(){
     aEl.href = url; aEl.download = 'rozmova-words.csv';
     document.body.appendChild(aEl); aEl.click(); aEl.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 2000);
-  }catch(e){ setMicLabel('Download blocked here — use 📋 Copy CSV instead.'); }
+  }catch(e){ setMicLabel(T('dlBlocked')); }
 }
 async function copyCSV(){
   if (!P().deck.length){ setMicLabel(T('noExport')); return; }
   const btn = document.getElementById('copyCsvBtn');
   try{
     await navigator.clipboard.writeText(buildCSV());
-    btn.textContent = '✓ Copied'; setTimeout(()=>btn.textContent='📋 Copy CSV', 2000);
-  }catch(e){ setMicLabel('Clipboard blocked — try ⬇ Export CSV.'); }
+    const orig = btn.textContent; btn.textContent = '✓'; setTimeout(()=>btn.textContent = orig, 2000);
+  }catch(e){ setMicLabel(T('clipBlocked')); }
 }
 
 try{ speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
