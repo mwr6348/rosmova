@@ -902,7 +902,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v43';
+const APP_V = 'v44';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -932,6 +932,9 @@ en: {
   envOffB:'Or open the app inside claude.ai (in Edge) — no key needed there.', keySaveBtn:'Save',
   musicTypes:{},
   noCatch:"Didn't catch that \u2014 tap and try again.",
+  noCatchWord:"Didn't catch that — say the whole word “%w”, not just the letter, then tap again.",
+  srNetwork:'Speech recognition needs an internet connection — check your signal and tap again.',
+  srLang:'This phone\u2019s speech recognition does not support this language (%l).',
   micChat:'Tap to speak to Leya', micReview:'Tap to speak \u2014 recall the Ukrainian from memory', micAlpha:'Tap a letter, then tap to say its word',
   checking:'Checking your pronunciation\u2026',
   stWords:'saved words', stMastered:'mastered', stDue:'due now', stAvg:'avg score',
@@ -992,6 +995,9 @@ uk: {
   envOffB:'Або відкрий застосунок усередині claude.ai (в Edge) — там ключ не потрібен.', keySaveBtn:'Зберегти',
   musicTypes:{artist:'виконавець', song:'пісня', podcast:'подкаст', channel:'канал', show:'шоу'},
   noCatch:'\u041d\u0435 \u0440\u043e\u0437\u0447\u0443\u0432 \u2014 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043f\u0440\u043e\u0431\u0443\u0439 \u0449\u0435.',
+  noCatchWord:'Не розчув — скажи слово «%w» повністю, а не лише звук, і натисни ще раз.',
+  srNetwork:'Для розпізнавання мовлення потрібен інтернет — перевір з’єднання й натисни ще раз.',
+  srLang:'Розпізнавання мовлення на цьому телефоні не підтримує цю мову (%l).',
   micChat:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0433\u043e\u0432\u043e\u0440\u0438 \u0437 \u041b\u0435\u0454\u044e', micReview:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043a\u0430\u0436\u0438 \u0430\u043d\u0433\u043b\u0456\u0439\u0441\u044c\u043a\u043e\u044e \u0437 \u043f\u0430\u043c\u2019\u044f\u0442\u0456', micAlpha:'\u041e\u0431\u0435\u0440\u0438 \u0437\u0432\u0443\u043a, \u0442\u043e\u0434\u0456 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \u0442\u0430 \u0441\u043a\u0430\u0436\u0438 \u0441\u043b\u043e\u0432\u043e',
   checking:'\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u044f\u044e \u0432\u0438\u043c\u043e\u0432\u0443\u2026',
   stWords:'\u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e', stMastered:'\u0437\u0430\u0441\u0432\u043e\u0454\u043d\u043e', stDue:'\u043d\u0430 \u043f\u043e\u0432\u0442\u043e\u0440\u0435\u043d\u043d\u044f', stAvg:'\u0441\u0435\u0440\u0435\u0434\u043d\u0456\u0439 \u0431\u0430\u043b',
@@ -1445,16 +1451,35 @@ function pickAlt(res, langCode){
   }
   return String((res[0] && res[0].transcript) || '').trim();
 }
-let micStopRequested = false, micDiscard = false;
+let micStopRequested = false, micDiscard = false, micStarting = false, micCancelStart = false;
+let micRequestStop = null, micForceFinish = null;     // set by the open session: ask it to stop / end it for good
 // Close an open mic session and throw away whatever it heard (used when the
 // app is about to speak, so playback is never mistaken for the learner).
 function stopMicNoGrade(){
+  if (micStarting) micCancelStart = true;           // the mic was still warming up: do not open it at all
   if (!listening) return;
   micDiscard = true; micStopRequested = true;
   try{ if (recognition) recognition.abort ? recognition.abort() : recognition.stop(); }catch(e){}
+  setTimeout(()=>{ if (listening && micDiscard && micForceFinish) micForceFinish(); }, 1500);   // the browser never said "end"
+}
+const wordCount = t => String(t == null ? '' : t).trim().split(/\s+/).filter(Boolean).length;
+// How many words the learner is expected to say: the phrase on screen (0 = free speech, e.g. Chat).
+// This only decides WHEN to stop listening. It never changes or grades what was heard.
+function micTargetWords(lang){
+  if (mode === 'chat' || lang !== LC().target) return 0;
+  return (currentPhrase && currentPhrase.ua) ? wordCount(currentPhrase.ua) : 0;
 }
 async function toggleMic(){
-  if (listening){ micStopRequested = true; try{recognition && recognition.stop();}catch(e){} return; }
+  if (listening){
+    if (micRequestStop) micRequestStop();
+    else { micStopRequested = true; try{recognition && recognition.stop();}catch(e){} }
+    return;
+  }
+  if (micStarting) return;                          // a second tap while the mic warms up must not open a second session
+  micStarting = true; micCancelStart = false;
+  try{ await startMicSession(); }finally{ micStarting = false; micCancelStart = false; }
+}
+async function startMicSession(){
   await ensureMicPermission();
   // Stop any playback and give the audio pipeline a moment, so the tail of the
   // app's own voice can't land in the transcript.
@@ -1462,6 +1487,7 @@ async function toggleMic(){
   try{ if (remoteAudio){ remoteAudio.pause(); remoteAudio=null; } }catch(e){}
   markTtsEnd();
   await new Promise(r=>setTimeout(r, 220));
+  if (micCancelStart) return;                       // the app started speaking while the mic was warming up
   const lang = (mode === 'chat') ? speakLang : LC().target;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR){ setMicLabel(T('srUnavailable')); return; }
@@ -1475,7 +1501,22 @@ async function toggleMic(){
   let restarts = 0, finished = false;
   const HARD_DEADLINE = Date.now() + 25000;
   let idleTimer = null, hardTimer = null;
-  const stopSoon = (ms)=>{ clearTimeout(idleTimer); idleTimer = setTimeout(()=>{ micStopRequested = true; try{ recognition.stop(); }catch(e){} }, ms); };
+  let failMsg = '';                      // why the mic could not work (blocked, offline...), shown instead of "didn't catch that"
+  let stopWatch = null, speaking = false;
+  // Ask the recognizer to stop. If it never answers with "end" (some phones), end the session ourselves.
+  const forceFinish = ()=>{
+    if (finished) return;
+    try{ recognition.abort ? recognition.abort() : recognition.stop(); }catch(e){}
+    setTimeout(finishMic, 300);
+  };
+  const requestStop = ()=>{
+    if (finished) return;
+    micStopRequested = true;
+    try{ recognition.stop(); }catch(e){}
+    if (!stopWatch) stopWatch = setTimeout(forceFinish, 4000);      // armed once, by the first request
+  };
+  micRequestStop = requestStop; micForceFinish = forceFinish;
+  const stopSoon = (ms)=>{ if (finished) return; clearTimeout(idleTimer); idleTimer = setTimeout(requestStop, ms); };
   // Collapse Android's growing-snapshot/repeat finals; keep genuinely new segments.
   const collapseSegs = (arr)=>{
     const lower = t => t.trim().toLowerCase();
@@ -1508,21 +1549,30 @@ async function toggleMic(){
     return out.trim();
   };
   const allText = ()=> joinSegs(collapseSegs(committed.concat(finalsRaw, lastInterim ? [lastInterim] : [])));
+  // ---- when to stop listening ----
+  // The phone's recognizer ends a session by itself after the first utterance, and we resume it so a thinking
+  // pause cannot cut a long phrase short. But once the learner has said (nearly) the whole phrase on screen
+  // there is nothing left to wait for, and the extra silence only made the mic feel stuck.
+  const need = micTargetWords(lang);                  // words expected (0 = free speech)
+  const NO_SPEECH_MS = 6500;                          // nothing heard at all: give up after this long
+  const complete = ()=> need > 0 && wordCount(joinSegs(collapseSegs(committed.concat(finalsRaw)))) >= Math.max(1, Math.ceil(need * 0.8));
+  const graceMs = ()=> complete() ? 600 : (need > 0 ? 2600 : 2000);
   const finishMic = ()=>{
     if (finished) return;                 // exactly once per session
     finished = true;
     micStopRequested = true;
-    clearTimeout(idleTimer); clearTimeout(hardTimer);
+    clearTimeout(idleTimer); clearTimeout(hardTimer); clearTimeout(stopWatch);
     listening = false;
-    if (micDiscard){                       // aborted because the app started speaking
+    if (micDiscard){                       // aborted because the app started speaking (or you left the screen)
       micDiscard = false;
       document.getElementById('micBtn').classList.remove('listening');
-      setMicLabel(T('tapToSpeak'));
+      setMicLabel(micLabelFor(mode));
       return;
     }
     document.getElementById('micBtn').classList.remove('listening');
     const said = allText();
     noteMicAttempt();
+    if (!said && failMsg){ setMicLabel(failMsg); return; }     // blocked mic / no internet: say so, do not blame the pronunciation
     if (said && !scriptOK(said, lang)){
       // Every candidate came back in the wrong alphabet: the phone's recognizer
       // slipped languages. Grading this would punish the learner for a bug.
@@ -1530,16 +1580,23 @@ async function toggleMic(){
       return;
     }
     if (said){ setMicLabel(T('tapToSpeak')); handleSpeech(said); }
-    else setMicLabel(T('noCatch'));
+    else setMicLabel((mode === 'alphabet' && currentPhrase && currentPhrase.ua && lang === LC().target)
+      ? tf('noCatchWord', {w: currentPhrase.ua}) : T('noCatch'));
   };
   // Once something has been captured, silence should END the session quickly.
-  // (Resetting to the full 9s on every silent restart is what hung the mic.)
-  recognition.onstart = ()=> stopSoon(allText() ? 3200 : 9000);
+  // (Resetting to a long wait on every silent restart is what hung the mic.)
+  recognition.onstart = ()=>{ speaking = false; stopSoon(allText() ? graceMs() : NO_SPEECH_MS); };
+  // It also tells us when it hears you start and stop talking: never step in while you are mid-sentence, and if it
+  // heard you but produced nothing, do not wait out the full silence timeout.
+  recognition.onsoundstart = recognition.onspeechstart = ()=>{ speaking = true; stopSoon(8000); };
+  recognition.onspeechend = recognition.onsoundend = ()=>{ speaking = false; stopSoon(allText() ? graceMs() : 3000); };
   // Audio capture goes live only now - THIS is when it is safe to speak.
   recognition.onaudiostart = ()=>{
+    if (finished) return;
     if (!allText()) setMicLabel(lang === LC().target ? T('listening') : T('listeningHelper'));
   };
   recognition.onresult = (e)=>{
+    if (finished) return;
     finalsRaw = []; let interim = '';
     for (let i = 0; i < e.results.length; i++){
       if (e.results[i].isFinal) finalsRaw.push(pickAlt(e.results[i], lang));
@@ -1547,9 +1604,10 @@ async function toggleMic(){
     }
     lastInterim = interim;
     setMicLabel('“' + allText() + '”');
-    stopSoon(3400);                                    // finishes ~3.4s after you stop speaking
+    stopSoon(speaking && !complete() ? 8000 : graceMs());   // still talking: wait; a complete phrase ends almost at once; otherwise a short grace
   };
   recognition.onend = ()=>{
+    if (finished) return;
     // Android Chrome ends the session after the FIRST utterance even when
     // continuous=true - that is what truncated phrases to a single word.
     // Resume ONLY when this session actually captured something (the classic
@@ -1559,8 +1617,10 @@ async function toggleMic(){
     if (!micStopRequested && seg && restarts < 5 && Date.now() < HARD_DEADLINE){
       committed.push(seg);
       finalsRaw = []; lastInterim = '';
-      restarts++;
-      try{ recognition.start(); return; }catch(err){ /* fall through */ }
+      if (!complete()){                    // phrase not finished yet: resume and listen for the rest
+        restarts++;
+        try{ recognition.start(); return; }catch(err){ /* fall through */ }
+      }
     }
     finishMic();
   };
@@ -1570,9 +1630,13 @@ async function toggleMic(){
       clearTimeout(idleTimer);
       listening = false;
       document.getElementById('micBtn').classList.remove('listening');
-      setMicLabel(e.error === 'audio-capture'
-        ? T('noMic')
-        : T('micBlocked'));
+      failMsg = e.error === 'audio-capture' ? T('noMic') : T('micBlocked');
+      setMicLabel(failMsg);
+      return;
+    }
+    if (e.error === 'network' || e.error === 'language-not-supported'){
+      micStopRequested = true;
+      failMsg = e.error === 'network' ? T('srNetwork') : tf('srLang', {l: lang});
       return;
     }
     // Silence means the speaker is done - never resume on it, with or
@@ -1592,7 +1656,12 @@ async function toggleMic(){
     // Do not say "Listening" yet: the mic is not capturing until onaudiostart
     // fires, and speaking before then loses the first word.
     setMicLabel(T('micWarmup'));
-  }catch(e){ console.error(e); }
+  }catch(e){
+    console.error(e);
+    listening = false; clearTimeout(hardTimer);
+    document.getElementById('micBtn').classList.remove('listening');
+    setMicLabel(T('noCatch'));
+  }
 }
 function setMicLabel(t){ document.getElementById('micLabel').textContent = t; }
 /* ---- Next button in the dock (deliberately away from the phrase card) ---- */
@@ -1666,6 +1735,12 @@ async function callClaude(system, messages){
   throw lastErr;
 }
 const MODELS = ['claude-sonnet-5-5', 'claude-sonnet-4-6'];   // newest first; the next one is used if a model is retired
+// 404 = unknown or retired model. 400/403 only count when the error text names the model (a bad key must stay a bad key).
+async function modelRejected(res){
+  if (res.status === 404) return true;
+  if (res.status !== 400 && res.status !== 403) return false;
+  try{ return /model/i.test(await res.clone().text()); }catch(e){ return false; }
+}
 async function callClaudeOnce(headers, system, messages){
   const order = (DB.model && MODELS.indexOf(DB.model) >= 0) ? [DB.model].concat(MODELS.filter(m=>m!==DB.model)) : MODELS;
   let res = null;
@@ -1675,7 +1750,7 @@ async function callClaudeOnce(headers, system, messages){
       headers,
       body: JSON.stringify({ model:order[i], max_tokens:1500, system, messages })
     });
-    if (res.status === 404 && i < order.length - 1) continue;      // retired or not enabled for this key: try the next
+    if (!res.ok && i < order.length - 1 && await modelRejected(res)) continue;   // retired or not enabled for this key: try the next
     if (res.ok && DB.model !== order[i]){ DB.model = order[i]; saveDB(); }
     break;
   }
@@ -3560,6 +3635,7 @@ function micLabelFor(m){
     : T('tapToSpeak'));
 }
 function setMode(m){
+  if (listening && m !== mode) stopMicNoGrade();      // leaving a screen closes its mic session without grading it
   mode = m;
   ['lessons','alphabet','culture','numbers','twisters','grammar','practice','listen','photo','music','quiz','chat','review','words'].forEach(x=>{
     document.getElementById('tab-'+x).setAttribute('aria-selected', x===m);
