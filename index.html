@@ -283,6 +283,15 @@
     border:1.5px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink-soft);
   }
   .pill[aria-pressed="true"]{background:var(--sun);border-color:var(--sun-deep);color:var(--ink)}
+  /* genre / category chips (Culture topics, Music) */
+  .cat-chips{gap:6px;margin:0 0 12px}
+  /* with a card on screen the chips fold into one swipeable row, so the card and its key phrase stay in view */
+  .cat-chips.strip{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;position:relative;
+    padding:4px 4px 6px;margin:-4px -4px 6px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .cat-chips.strip::-webkit-scrollbar{display:none}
+  .cat-chips.strip>*{flex:0 0 auto}
+  .cat-chips.strip .pill{white-space:nowrap}
+  .cat-tease{letter-spacing:1px;font-size:.8rem;line-height:1.35;margin-bottom:2px}
 
   /* ---------- motion & final polish (v11) ---------- */
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -741,6 +750,7 @@
       <button class="pill" id="musicKindPod" aria-pressed="false" onclick="setMusicKind('podcasts')">🎙 Podcasts</button>
       <button class="pill" id="musicKindShow" aria-pressed="false" onclick="setMusicKind('shows')">📺 Shows</button>
     </div>
+    <div class="lang-toggle cat-chips" id="musicGenreRow" role="group"></div>
     <div class="row"><button class="btn primary" id="musicGetBtn" onclick="getMusic()">✨ Recommend</button></div>
     <div id="musicWrap"></div>
   </section>
@@ -902,7 +912,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v44';
+const APP_V = 'v45';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -955,9 +965,10 @@ en: {
   nowSay:'now say', intoMic:'into the mic \ud83d\udc47', soundBtn:'Sound', letterNameBtn:'Letter name', wordBtn:'\ud83d\udd0a Word',
   errKey:'The AI tutor needs an Anthropic API key \u2014 tap \u201c\u2699 Setup & voice\u201d at the top to add it (one-time).',
   errNet:'Could not reach the tutor \u2014 check your connection and try again.',
-  tabCulture:'\ud83c\udf0d Culture', cultureNote:'Stories, etiquette, and traditions \u2014 every card ends with a real phrase to say out loud.',
+  tabCulture:'\ud83c\udf0d Culture', cultureNote:'Stories, etiquette, and traditions \u2014 pick a genre or category, and every card ends with a real phrase to say out loud.',
   newCard:'\u2728 New card', backTopics:'\u2190 Topics', keyPhrase:'Key phrase \u2014 say it!', funFact:'\ud83d\udca1 Fun fact:', factSerious:'\ud83d\udd6f\ufe0f Worth knowing:', focusWordLabel:'Word to practice:', hearIt:'Hear it', tryAgainWord:'Tap the mic to try the whole phrase again.',
   loadingCard:'Leya is writing your culture card\u2026', micCulture:'Open a card, then say its key phrase',
+  catAny:'\u2728 Any', catPick:'Pick one above to focus your card \u2014 or tap \u201c%b\u201d for a surprise.', genreLabel:'Genre',
   chartTitle:'Last 14 days', gtOpen:'Opened Google Translate \u2014 tap the \ud83d\udd0a speaker there.', noExport:'No saved words yet.',
   voiceSpeed:'Voice speed', navHome:'Home', themeLabel:'Theme', themeNight:'🌙 Night', themeLight:'☀️ Light', themeAuto:'◐ Auto', dueT:'Cards due today', dueS:'A 3-minute review keeps your streak.', dueGo:'Go →', wotdLab1:'СЛОВО ДНЯ', wotdLab2:'Word of the day', wotdSay:'Hear the word', wotdSave:'Add to My words', wotdSaved:'Saved in My words', navStyle:'Menu style', navTiles:'▦ Tiles', navMenu2:'▾ Menu', navTabs:'— Tabs', streakStart:'Practice today to start a streak', streakToday:'-day streak \u2014 today is done!', streakKeep:'-day streak \u2014 practice today to keep it alive', freezeBanked:'freeze banked',
   tabGrammar:'📝 Grammar', tabListen:'🎧 Listen', listenNote:'Hear a sentence, then say what it means or type it out — trains your ear for real speech.', listenModeLabel:'Mode:', listenComp:'Comprehension', listenDict:'Dictation', loadingClip:'Preparing a clip…', listenAskMeaning:'What does it mean? (type in English)', listenAskType:'Type exactly what you heard (in Ukrainian)', phMeaning:'meaning in English…', phType:'type in Ukrainian…', replayWord:'Replay', slowWord:'Slow', matchLabel:'match', micListen:'Tap New clip to hear a sentence', grammarNote:'Bite-size grammar lessons with instant practice drills.', loadingGrammar:'Writing your lesson…', examples:'Examples', practice:'Practice', grammarDone:'Drills complete!', micGrammar:'Grammar drills use typing', freeChat:'Free chat', tabPhoto:'📸 Photo', photoNote:'Snap a photo and learn the Ukrainian words for what you see.', photoBtnText:'Take a photo', photoAnalyzing:'Looking at your photo…', photoNone:'No clear objects found — try another photo.', photoSaveAll:'Save all to my words', photoAnother:'Another photo', photoSaved:'Saved to your words.', micPhoto:'Take a photo to learn words', micWarmup:'Getting the mic ready…', listenWord:'Listen', qTryAgain:'Not quite — try one more.', qSecondTry:'%n on the second try', skipOne:'Skip this one', tabQuiz:'🧠 Quiz', micQuiz:'Tap to speak your answer', quizIntro:'A short quiz built from what you\'ve been learning lately — your saved words, the alphabet, grammar drills, and numbers.', quizStart:'Start quiz', quizAgain:'Another quiz', quizExit:'Done', quizDone:'Quiz complete!', quizEmpty:'Nothing to quiz yet — try a lesson or save a few words first, then come back.', qSrcWords:'My words', qSrcAlpha:'Alphabet', qSrcGrammar:'Grammar', qSrcNumbers:'Numbers', qSrcSpeak:'Speaking', qWhatMeans:'What does «%w» mean?', qWhichIs:'Which one means “%m”?', qWhichLetter:'Which letter makes the sound %s?', qHearNumber:'Tap play, then choose the number you heard.', qSayThis:'Say this in Ukrainian', qSayHint:'Tap the mic and say it from memory.', qTeach:'Remember:', qCorrectIs:'The correct answer is', qWhyMeans:'«%w» is the word that means “%m”.', qWhySound:'«%L» makes the sound %s.', qWhyDrill:'That\'s the answer to a different question: “%q”.', qWhyNumber:'The audio said %h, not %p.', qLetterTeach:'«%L» makes the sound %s — as in %w (%m).', qNumberTeach:'The number was %h.', wrongLangHeard:'Your phone heard that in the wrong language (“%s”) — not your pronunciation. Fix: Gboard → Voice typing → turn OFF “Faster voice typing” (on-device has no Ukrainian, so it falls back to English), and stay online. Then tap the mic again.', tapWordHint:'Tap any word to hear it', tabMusic:'🎵 Music', musicNote:'Discover Ukrainian music, podcasts, and shows picked for your level.', musicKindLabel:'Find:', musicKindMusic:'🎵 Music', musicKindPod:'🎙 Podcasts', musicKindShow:'📺 Shows', musicLoading:'Finding recommendations…', musicFind:'Find it', musicNone:'No picks right now — try again.', recommend:'Recommend', micMusic:'Discover music, podcasts & shows', compareTitle:'Compare with a friend', compareNote:'Share your code or paste a friend\'s to compare progress — no account needed.', compareShare:'📤 Share', compareAdd:'📥 Add code', compareYourCode:'Copy this and send it to your friend:', copy:'Copy', copied:'Copied!', friendAdded:'Added %n.', friendBad:'That code didn\'t work — check you copied all of it.', name:'Name', yourName:'Your name', badgesTitle:'Badges', badgeEarned:'Earned:', bW10:'10 words', bW50:'50 words', bW100:'100 words', bS7:'7-day streak', bS30:'30-day streak', bM10:'10 mastered', bA50:'50 tries', bA200:'200 tries', bP90:'90+ average',
@@ -1018,9 +1029,10 @@ uk: {
   nowSay:'\u0442\u0435\u043f\u0435\u0440 \u0441\u043a\u0430\u0436\u0438', intoMic:'\u0443 \u043c\u0456\u043a\u0440\u043e\u0444\u043e\u043d \ud83d\udc47', soundBtn:'\u0417\u0432\u0443\u043a', letterNameBtn:'\u041d\u0430\u0437\u0432\u0430 \u043b\u0456\u0442\u0435\u0440\u0438', wordBtn:'\ud83d\udd0a \u0421\u043b\u043e\u0432\u043e',
   errKey:'Для ШІ-репетитора потрібен ключ Anthropic API — натисни «⚙ Налаштування й голос» вгорі (один раз).',
   errNet:'\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u0437\u2019\u0454\u0434\u043d\u0430\u0442\u0438\u0441\u044f \u0437 \u0440\u0435\u043f\u0435\u0442\u0438\u0442\u043e\u0440\u043e\u043c \u2014 \u043f\u0435\u0440\u0435\u0432\u0456\u0440 \u0456\u043d\u0442\u0435\u0440\u043d\u0435\u0442 \u0456 \u0441\u043f\u0440\u043e\u0431\u0443\u0439 \u0449\u0435.',
-  tabCulture:'\ud83c\udf0d \u041a\u0443\u043b\u044c\u0442\u0443\u0440\u0430', cultureNote:'\u0406\u0441\u0442\u043e\u0440\u0456\u0457, \u0435\u0442\u0438\u043a\u0435\u0442 \u0456 \u0442\u0440\u0430\u0434\u0438\u0446\u0456\u0457 \u2014 \u043a\u043e\u0436\u043d\u0430 \u043a\u0430\u0440\u0442\u043a\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0443\u0454\u0442\u044c\u0441\u044f \u0436\u0438\u0432\u043e\u044e \u0444\u0440\u0430\u0437\u043e\u044e.',
+  tabCulture:'\ud83c\udf0d \u041a\u0443\u043b\u044c\u0442\u0443\u0440\u0430', cultureNote:'\u0406\u0441\u0442\u043e\u0440\u0456\u0457, \u0435\u0442\u0438\u043a\u0435\u0442 \u0456 \u0442\u0440\u0430\u0434\u0438\u0446\u0456\u0457 \u2014 обери жанр чи категорію, і \u043a\u043e\u0436\u043d\u0430 \u043a\u0430\u0440\u0442\u043a\u0430 \u0437\u0430\u0432\u0435\u0440\u0448\u0443\u0454\u0442\u044c\u0441\u044f \u0436\u0438\u0432\u043e\u044e \u0444\u0440\u0430\u0437\u043e\u044e.',
   newCard:'\u2728 \u041d\u043e\u0432\u0430 \u043a\u0430\u0440\u0442\u043a\u0430', backTopics:'\u2190 \u0422\u0435\u043c\u0438', keyPhrase:'\u041a\u043b\u044e\u0447\u043e\u0432\u0430 \u0444\u0440\u0430\u0437\u0430 \u2014 \u0441\u043a\u0430\u0436\u0438 \u0457\u0457!', funFact:'\ud83d\udca1 \u0426\u0456\u043a\u0430\u0432\u0438\u0439 \u0444\u0430\u043a\u0442:', factSerious:'\ud83d\udd6f\ufe0f \u0412\u0430\u0440\u0442\u043e \u0437\u043d\u0430\u0442\u0438:', focusWordLabel:'\u0421\u043b\u043e\u0432\u043e \u0434\u043b\u044f \u043f\u0440\u0430\u043a\u0442\u0438\u043a\u0438:', hearIt:'\u041f\u0440\u043e\u0441\u043b\u0443\u0445\u0430\u0442\u0438', tryAgainWord:'\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u043c\u0456\u043a\u0440\u043e\u0444\u043e\u043d, \u0449\u043e\u0431 \u0441\u043f\u0440\u043e\u0431\u0443\u0432\u0430\u0442\u0438 \u0444\u0440\u0430\u0437\u0443 \u0449\u0435 \u0440\u0430\u0437.',
   loadingCard:'\u041b\u0435\u044f \u043f\u0438\u0448\u0435 \u0442\u0432\u043e\u044e \u043a\u0443\u043b\u044c\u0442\u0443\u0440\u043d\u0443 \u043a\u0430\u0440\u0442\u043a\u0443\u2026', micCulture:'\u0412\u0456\u0434\u043a\u0440\u0438\u0439 \u043a\u0430\u0440\u0442\u043a\u0443 \u0456 \u0441\u043a\u0430\u0436\u0438 \u043a\u043b\u044e\u0447\u043e\u0432\u0443 \u0444\u0440\u0430\u0437\u0443',
+  catAny:'✨ Будь-яке', catPick:'Обери напрям угорі — або натисни «%b» для сюрпризу.', genreLabel:'Жанр',
   chartTitle:'\u041e\u0441\u0442\u0430\u043d\u043d\u0456 14 \u0434\u043d\u0456\u0432', gtOpen:'\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u043e Google Translate \u2014 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \ud83d\udd0a \u0442\u0430\u043c.', noExport:'\u041f\u043e\u043a\u0438 \u043d\u0435\u043c\u0430\u0454 \u0441\u043b\u0456\u0432.',
   voiceSpeed:'\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c \u0433\u043e\u043b\u043e\u0441\u0443', navHome:'Головна', themeLabel:'Тема', themeNight:'🌙 Ніч', themeLight:'☀️ День', themeAuto:'◐ Авто', dueT:'Картки на сьогодні', dueS:'Три хвилини повторення зберігають серію.', dueGo:'Далі →', wotdLab1:'WORD OF THE DAY', wotdLab2:'Слово дня', wotdSay:'Прослухати слово', wotdSave:'Додати до моїх слів', wotdSaved:'Збережено в моїх словах', navStyle:'\u0421\u0442\u0438\u043b\u044c \u043c\u0435\u043d\u044e', navTiles:'▦ \u041f\u043b\u0438\u0442\u043a\u0438', navMenu2:'▾ \u041c\u0435\u043d\u044e', navTabs:'— \u0412\u043a\u043b\u0430\u0434\u043a\u0438', streakStart:'\u041f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456, \u0449\u043e\u0431 \u043f\u043e\u0447\u0430\u0442\u0438 \u0441\u0435\u0440\u0456\u044e', streakToday:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0433\u043e\u0442\u043e\u0432\u043e!', streakKeep:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456', freezeBanked:'\u0437\u0430\u043c\u043e\u0440\u043e\u0437\u043a\u0430',
   tabGrammar:'📝 Граматика', tabListen:'🎧 Слухання', listenNote:'Послухай речення і скажи, що воно означає, або надрукуй його — тренує слух.', listenModeLabel:'Режим:', listenComp:'Розуміння', listenDict:'Диктант', loadingClip:'Готую запис…', listenAskMeaning:'Що це означає? (українською)', listenAskType:'Надрукуй, що почув (англійською)', phMeaning:'значення українською…', phType:'друкуй англійською…', replayWord:'Ще раз', slowWord:'Повільно', matchLabel:'збіг', micListen:'Натисни «Новий запис»', grammarNote:'Короткі уроки граматики з миттєвою практикою.', loadingGrammar:'Пишу урок…', examples:'Приклади', practice:'Практика', grammarDone:'Вправи завершено!', micGrammar:'Вправи — друкуванням', freeChat:'Вільний чат', tabPhoto:'📸 Фото', photoNote:'Сфотографуй щось і вивчи англійські слова для того, що бачиш.', photoBtnText:'Зробити фото', photoAnalyzing:'Дивлюся на фото…', photoNone:'Чітких обʼєктів не знайдено — спробуй інше фото.', photoSaveAll:'Зберегти всі', photoAnother:'Інше фото', photoSaved:'Збережено.', micPhoto:'Зроби фото, щоб вивчати слова', micWarmup:'Готую мікрофон…', listenWord:'Прослухати', qTryAgain:'Не зовсім — спробуй ще раз.', qSecondTry:'%n з другої спроби', skipOne:'Пропустити', tabQuiz:'🧠 Вікторина', micQuiz:'Натисни, щоб сказати відповідь', quizIntro:'Коротка вікторина з того, що ти нещодавно вивчав — твої слова, алфавіт, граматика та числа.', quizStart:'Почати', quizAgain:'Ще одна', quizExit:'Готово', quizDone:'Вікторину завершено!', quizEmpty:'Поки немає матеріалу — пройди урок або збережи кілька слів, потім повертайся.', qSrcWords:'Мої слова', qSrcAlpha:'Алфавіт', qSrcGrammar:'Граматика', qSrcNumbers:'Числа', qSrcSpeak:'Мовлення', qWhatMeans:'Що означає «%w»?', qWhichIs:'Що означає “%m”?', qWhichLetter:'Яка літера дає звук %s?', qHearNumber:'Натисни відтворення і вибери число, яке почув.', qSayThis:'Скажи це англійською', qSayHint:'Натисни мікрофон і скажи з памʼяті.', qTeach:'Запамʼятай:', qCorrectIs:'Правильна відповідь —', qWhyMeans:'«%w» — це слово, яке означає “%m”.', qWhySound:'«%L» дає звук %s.', qWhyDrill:'Це відповідь на інше питання: “%q”.', qWhyNumber:'Прозвучало %h, а не %p.', qLetterTeach:'«%L» дає звук %s — як у %w (%m).', qNumberTeach:'Це було число %h.', wrongLangHeard:'Телефон розпізнав це іншою мовою («%s») — це не твоя вимова. Виправлення: Gboard → Голосове введення → вимкни «Швидке голосове введення», і будь онлайн. Потім натисни мікрофон ще раз.', tapWordHint:'Торкнись будь-якого слова, щоб почути його', tabMusic:'🎵 Музика', musicNote:'Відкривай англійську музику, подкасти та шоу для свого рівня.', musicKindLabel:'Знайти:', musicKindMusic:'🎵 Музика', musicKindPod:'🎙 Подкасти', musicKindShow:'📺 Шоу', musicLoading:'Шукаю рекомендації…', musicFind:'Знайти', musicNone:'Поки немає — спробуй ще.', recommend:'Порадити', micMusic:'Музика, подкасти та шоу', compareTitle:'Порівняння з другом', compareNote:'Поділись кодом або встав код друга, щоб порівняти прогрес — без акаунтів.', compareShare:'📤 Поділитися', compareAdd:'📥 Додати код', compareYourCode:'Скопіюй і надішли другові:', copy:'Копіювати', copied:'Скопійовано!', friendAdded:'Додано %n.', friendBad:'Код не спрацював — перевір, чи скопійовано повністю.', name:'Імʼя', yourName:'Твоє імʼя', badgesTitle:'Значки', badgeEarned:'Отримано:', bW10:'10 слів', bW50:'50 слів', bW100:'100 слів', bS7:'7 днів поспіль', bS30:'30 днів поспіль', bM10:'10 засвоєно', bA50:'50 спроб', bA200:'200 спроб', bP90:'90+ середній',
@@ -1061,6 +1073,7 @@ function applyLang0(){
   document.getElementById('musicKindMusic').textContent = T('musicKindMusic');
   document.getElementById('musicKindPod').textContent = T('musicKindPod');
   document.getElementById('musicKindShow').textContent = T('musicKindShow');
+  renderMusicGenres();
   document.getElementById('musicGetBtn').textContent = '✨ ' + T('recommend');
   document.getElementById('compareTitle').textContent = T('compareTitle');
   document.getElementById('compareNote').textContent = T('compareNote');
@@ -2710,16 +2723,107 @@ function factIsSerious(card){
 }
 
 /* ================= MUSIC & MEDIA DISCOVERY ================= */
-let musicKind='music';
+let musicKind='music', musicGenre='', musicGenreDir='';
+// Genres per direction and kind. name = label in the interface language; hint = what the recommender is told (English, never shown).
+const mg = (id, emo, name, hint) => ({id, emo, name, hint});
+const MUSIC_GENRES = {
+  uk: {
+    music: [
+      mg('folk',      '🪕', 'Folk & ethno',            'Ukrainian folk, folk-revival and ethno bands, including bandura players'),
+      mg('pop',       '🎤', 'Pop',                     'Ukrainian pop music'),
+      mg('rock',      '🎸', 'Rock & alternative',      'Ukrainian rock, alternative and indie bands'),
+      mg('hiphop',    '🎧', 'Hip-hop & rap',           'Ukrainian hip-hop and rap'),
+      mg('electro',   '🎛️', 'Electronic & dance',      'Ukrainian electronic, dance and ethno-electronic acts'),
+      mg('classical', '🎻', 'Classical & choral',      'Ukrainian classical composers, choirs and choral music'),
+      mg('jazz',      '🎷', 'Jazz & blues',            'Ukrainian jazz and blues'),
+      mg('kids',      '🧸', 'Kids’ songs & lullabies', 'Ukrainian children’s songs, lullabies and cartoon songs, slow and simple enough for a beginner to follow'),
+      mg('patriotic', '🇺🇦', 'Patriotic songs',         'Ukrainian patriotic songs and anthems, from traditional to modern')
+    ],
+    podcasts: [
+      mg('news',     '📰', 'News & society',       'news, politics explained and society'),
+      mg('history',  '🏛️', 'History & culture',    'history, culture and traditions'),
+      mg('comedy',   '😄', 'Comedy & chat',        'comedy and casual conversation'),
+      mg('learning', '🎓', 'Language & learning',  'learning the language, or education'),
+      mg('stories',  '📖', 'Stories & true crime', 'storytelling, true stories and true crime'),
+      mg('science',  '🔬', 'Science & tech',       'science, technology and popular science'),
+      mg('business', '💼', 'Business & careers',   'business, money and careers'),
+      mg('life',     '🌿', 'Lifestyle & wellbeing','lifestyle, psychology, travel and wellbeing')
+    ],
+    shows: [
+      mg('comedy', '😂', 'Comedy & sketches',  'comedy shows and sketch channels'),
+      mg('drama',  '🎭', 'Drama & series',     'dramas and TV series'),
+      mg('docs',   '🎥', 'Documentaries',      'documentaries and documentary channels'),
+      mg('kids',   '🧸', 'Kids & animation',   'cartoons, animation and children’s shows in simple language, good for beginners'),
+      mg('crime',  '🕵️', 'Crime & thrillers',  'crime shows and thrillers'),
+      mg('travel', '🧭', 'Travel & history',   'travel, history and culture channels'),
+      mg('talk',   '🎙️', 'Talk & interviews',  'talk shows and interview channels'),
+      mg('food',   '🍳', 'Food & cooking',     'cooking and food channels'),
+      mg('learn',  '🎓', 'Learning channels',  'educational and language-learning channels')
+    ]
+  },
+  en: {
+    music: [
+      mg('pop',     '🎤', 'Поп',                 'English-language pop music'),
+      mg('rock',    '🎸', 'Рок',                 'English-language rock bands'),
+      mg('hiphop',  '🎧', 'Хіп-хоп і R&B',       'English-language hip-hop, rap and R&B'),
+      mg('country', '🤠', 'Кантрі й фолк',       'American country and folk music'),
+      mg('indie',   '🎶', 'Інді й альтернатива', 'English-language indie and alternative music'),
+      mg('electro', '🎛️', 'Електроніка',         'English-language electronic and dance music'),
+      mg('jazz',    '🎷', 'Джаз і блюз',         'English-language jazz, blues and soul'),
+      mg('musical', '🎼', 'Мюзикли й класика',   'songs from musicals and films, plus classic standards'),
+      mg('kids',    '🧸', 'Дитячі пісні',        'English children’s songs and nursery rhymes, slow and simple enough for a beginner to follow')
+    ],
+    podcasts: [
+      mg('news',     '📰', 'Новини й суспільство', 'news and society'),
+      mg('history',  '🏛️', 'Історія й культура',   'history and culture'),
+      mg('comedy',   '😄', 'Комедія й балачки',    'comedy and casual conversation'),
+      mg('learning', '🎓', 'Вивчення англійської', 'podcasts made for learners of English'),
+      mg('stories',  '📖', 'Історії та кримінал',  'storytelling, true stories and true crime'),
+      mg('science',  '🔬', 'Наука й технології',   'science and technology'),
+      mg('business', '💼', 'Бізнес і кар’єра',     'business, money and careers'),
+      mg('life',     '🌿', 'Стиль життя',          'lifestyle, psychology and wellbeing')
+    ],
+    shows: [
+      mg('sitcom', '😂', 'Комедії й ситкоми',   'sitcoms and comedy shows or channels'),
+      mg('drama',  '🎭', 'Драми й серіали',     'dramas and TV series'),
+      mg('docs',   '🎥', 'Документальні',       'documentaries and documentary channels'),
+      mg('kids',   '🧸', 'Діти й анімація',     'cartoons and children’s shows in simple English'),
+      mg('crime',  '🕵️', 'Кримінал і трилери',  'crime shows and thrillers'),
+      mg('talk',   '🎙️', 'Ток-шоу й інтерв’ю',  'talk shows and interview channels'),
+      mg('food',   '🍳', 'Кулінарія',           'cooking and food channels'),
+      mg('learn',  '🎓', 'Освітні канали',      'educational and English-learning channels')
+    ]
+  }
+};
+function musicGenreList(){ const d = MUSIC_GENRES[DB.dir] || MUSIC_GENRES.uk; return d[musicKind] || []; }
+function musicGenreObj(){ return musicGenre ? (musicGenreList().find(g=>g.id===musicGenre) || null) : null; }
+function renderMusicGenres(){
+  const row = document.getElementById('musicGenreRow'); if (!row) return;
+  if (musicGenreDir !== DB.dir){ musicGenre = ''; musicGenreDir = DB.dir; }     // genres belong to one direction
+  const cur = musicGenreObj() ? musicGenre : '';
+  const chip = (id, label) => '<button class="pill" aria-pressed="'+(id===cur)+'" onclick="setMusicGenre(\''+id+'\')">'+label+'</button>';
+  row.setAttribute('aria-label', T('genreLabel'));
+  row.innerHTML = '<span class="small-label" aria-hidden="true">'+esc(T('genreLabel'))+':</span>'+chip('', esc(T('catAny')))+
+    musicGenreList().map(g=>chip(g.id, g.emo+' '+esc(g.name))).join('');
+}
+function setMusicGenre(id){
+  musicGenre = id || '';
+  renderMusicGenres();
+  document.getElementById('musicWrap').innerHTML='';          // the list on screen was for another genre
+}
 function setMusicKind(k){
-  musicKind=k;
+  musicKind=k; musicGenre='';
   const map={music:'musicKindMusic',podcasts:'musicKindPod',shows:'musicKindShow'};
   Object.keys(map).forEach(x=>{ const b=document.getElementById(map[x]); if(b) b.setAttribute('aria-pressed', x===k); });
   document.getElementById('musicWrap').innerHTML='';
+  renderMusicGenres();
 }
 function musicCache(){ P().music=P().music||{}; return P().music; }
 async function getMusic(){
-  const key=musicKind+'_'+getLevel();
+  const key=musicKind+(musicGenreObj()?'_'+musicGenre:'')+'_'+getLevel();
+  const ctx=DB.dir+'|'+musicKind+'|'+musicGenre, prof=P();         // what this request is for; the list is only shown if you are still there
+  const stale=()=>ctx!==DB.dir+'|'+musicKind+'|'+musicGenre;
+  const dropIfOtherLang=()=>{ if (ctx.split('|')[0]!==DB.dir) document.getElementById('musicWrap').innerHTML=''; };
   document.getElementById('musicWrap').innerHTML='<div class="empty">'+esc(T('musicLoading'))+'</div>';
   currentPhrase=null;
   const kindWord = musicKind==='music'?'music artists or songs':musicKind==='podcasts'?'podcasts':'YouTube channels or TV shows';
@@ -2727,12 +2831,16 @@ async function getMusic(){
     const r=await callClaude(
       'You recommend '+LC().targetName+'-language '+kindWord+' for language learners. Respond ONLY with minified JSON, no markdown.',
       [{role:'user',content:
-        'Recommend 5 real, well-known '+LC().targetName+' '+kindWord+' that are genuinely good for a '+getLevel()+' learner (accessible, clear, engaging). '+
+        'Recommend 5 real, well-known '+LC().targetName+' '+kindWord+' that are genuinely good for a '+getLevel()+' learner (accessible, clear, engaging). '+(musicGenreObj()?'All 5 must fit this genre or category: '+musicGenreObj().hint+'. ':'')+
         'Return a JSON array of exactly 5: [{"name":"the name","type":"artist/song/podcast/channel/show","why":"one short reason in '+LC().helperName+' why it helps a learner","q":"a YouTube search query to find it"}]'
       }]);
-    musicCache()[key]=r; saveDB();
+    prof.music=prof.music||{}; prof.music[key]=r; saveDB();
+    if (stale()){ dropIfOtherLang(); return; }                       // kind, genre or language changed while it loaded: saved, but not shown under the wrong chip
     renderMusic(r);
-  }catch(e){ document.getElementById('musicWrap').innerHTML='<div class="empty">'+esc(tutorErrorMsg())+'</div>'; }
+  }catch(e){
+    if (stale()){ dropIfOtherLang(); return; }
+    document.getElementById('musicWrap').innerHTML='<div class="empty">'+esc(tutorErrorMsg())+'</div>';
+  }
 }
 function musicTypeLabel(t){ const m = T('musicTypes') || {}; const k = String(t || '').toLowerCase().trim(); return m[k] || (t || ''); }
 function renderMusic(list){
@@ -2799,81 +2907,263 @@ function renderCompare(){
 }
 
 /* ================= CULTURE ================= */
+// Every topic can carry `cats`: genres or categories that narrow a card to one corner of the topic.
+// name = the label in the interface language; hint = what the card writer is told (English, never shown).
+const cc = (id, emo, name, hint) => ({id, emo, name, hint});
 const CULTURE_UK = [
-  {id:'food',      emo:'🥟', name:'Food & table culture'},
-  {id:'holidays',  emo:'🎄', name:'Holidays & traditions'},
-  {id:'etiquette', emo:'🤝', name:'Etiquette & superstitions'},
-  {id:'music',     emo:'🎶', name:'Music & folk art'},
-  {id:'history',   emo:'🏛️', name:'History & identity'},
-  {id:'daily_c',   emo:'🏙️', name:'Everyday life'}
+  {id:'food', emo:'🥟', name:'Food & table culture', catLabel:'Category', cats:[
+    cc('soups',   '🍲', 'Soups & borshch',      'soups, above all borshch and its regional versions, plus solyanka, kapusnyak and kulish'),
+    cc('mains',   '🥟', 'Dumplings & mains',    'varenyky, holubtsi, deruny, halushky and other hearty main dishes'),
+    cc('bread',   '🍞', 'Bread & baking',       'bread, pampushky, paska, korovai and other baking, with the customs around them'),
+    cc('sweets',  '🍰', 'Sweets & desserts',    'Ukrainian sweets and desserts such as Kyiv cake, syrnyky, medovyk and pastila'),
+    cc('drinks',  '🥛', 'Drinks',               'traditional and modern drinks such as kvas, uzvar, varenukha, mineral water, tea and coffee culture'),
+    cc('pickles', '🥒', 'Preserves & pickles',  'salo, sauerkraut, pickling, jams and home preserving, and why so many families do it'),
+    cc('hosting', '🍽️', 'Hospitality & toasts', 'the table as hospitality: feasts, toasts, guests never leaving hungry, who sits where'),
+    cc('markets', '🧺', 'Markets & cafés',      'bazaars, farmers markets, street food and everyday cafés')
+  ]},
+  {id:'holidays', emo:'🎄', name:'Holidays & traditions', catLabel:'Occasion', cats:[
+    cc('winter',      '🎄', 'Christmas & New Year', 'Christmas Eve (Sviat Vechir) and its twelve dishes, kutia, the didukh, koliadky, shchedrivky, Malanka and the Old New Year'),
+    cc('spring',      '🐣', 'Easter & spring',      'Easter (Velykden) with pysanky, paska and blessed baskets, plus Maslianytsia and other spring customs'),
+    cc('summer',      '🌿', 'Kupala & summer',      'Ivan Kupala night, flower wreaths, Trinity (Zeleni Sviata) and other summer rites'),
+    cc('national',    '🇺🇦', 'National days',        'national days such as Independence Day, Constitution Day, Flag Day and Vyshyvanka Day, and how people mark them'),
+    cc('family',      '💍', 'Weddings & family',    'weddings, rushnyky, korovai, christenings, name days and birthdays'),
+    cc('autumn',      '🍂', 'Harvest & autumn',     'harvest and autumn customs: the three Spas feasts, Pokrova and village harvest festivals'),
+    cc('remembrance', '🕯️', 'Remembrance days',     'days of remembrance and how they are observed, such as Zadushky; told respectfully and soberly')
+  ]},
+  {id:'etiquette', emo:'🤝', name:'Etiquette & superstitions', catLabel:'Category', cats:[
+    cc('greetings', '🤝', 'Greetings & address', 'greetings, handshakes, ty versus vy, first names, patronymics and titles'),
+    cc('visiting',  '🏠', 'Visiting & guests',   'visiting a home: shoes off, slippers (tapochky), what to bring, what the host will insist on'),
+    cc('gifts',     '🎁', 'Gifts & flowers',     'giving gifts and flowers: odd and even numbers, colors and what to avoid'),
+    cc('omens',     '🔮', 'Superstitions',       'folk superstitions and omens, such as whistling indoors, greeting across a threshold and the evil eye'),
+    cc('elders',    '👵', 'Family & elders',     'respect for elders, grandmothers (babusi) and family roles'),
+    cc('toasts',    '🥂', 'Toasts & drinking',   'toasts and drinking customs and manners at the table'),
+    cc('public',    '🚌', 'Public manners',      'manners on public transport, in queues, in shops and in public spaces')
+  ]},
+  {id:'music', emo:'🎶', name:'Music & folk art', catLabel:'Genre', cats:[
+    cc('folk',      '🪕', 'Folk songs & dumy',     'traditional folk songs and the epic dumy sung by kobzars and lirnyky with the bandura'),
+    cc('carols',    '🎄', 'Carols & ritual songs', 'koliadky, shchedrivky, vesnianky, Kupala songs and other ritual songs, including Shchedryk (the original of Carol of the Bells)'),
+    cc('pop',       '🎤', 'Pop',                   'Ukrainian pop music and Ukrainian acts at Eurovision'),
+    cc('rock',      '🎸', 'Rock & alternative',    'Ukrainian rock and alternative bands, from the 1980s to today'),
+    cc('hiphop',    '🎧', 'Hip-hop & electronic',  'Ukrainian hip-hop, rap and electronic or ethno-electronic music'),
+    cc('classical', '🎻', 'Classical & choral',    'Ukrainian classical composers, choirs and the choral tradition'),
+    cc('dance',     '💃', 'Dance & instruments',   'folk dances such as hopak and kolomyika, and instruments such as bandura, sopilka, trembita and tsymbaly'),
+    cc('crafts',    '🎨', 'Folk art & crafts',     'folk art and crafts: pysanky, vyshyvanka embroidery, Petrykivka painting, ceramics and rushnyky')
+  ]},
+  {id:'history', emo:'🏛️', name:'History & identity', catLabel:'Era / theme', cats:[
+    cc('rus',        '🏰', 'Kyivan Rus',            'Kyivan Rus: Volodymyr, Yaroslav the Wise, Saint Sophia and early Christian Ukraine'),
+    cc('cossacks',   '⚔️', 'Cossacks',              'the Cossacks and the Hetmanate: the Zaporizhian Sich, Khmelnytsky, Mazepa, Cossack customs and folklore'),
+    cc('empires',    '🗺️', 'Under empires',         'life under the Austro-Hungarian and Russian empires: Galicia, Bukovyna, the national revival and bans on the Ukrainian language'),
+    cc('century20',  '📜', '20th century',          'the 20th century from 1917 to 1991: the Ukrainian People’s Republic, the Soviet era, the Holodomor and the Second World War; told soberly and respectfully'),
+    cc('modern',     '🇺🇦', 'Since 1991',            'since 1991: independence, the Orange Revolution, the Revolution of Dignity, and how Ukrainians see themselves today; told soberly and respectfully'),
+    cc('literature', '📚', 'Language & literature', 'the Ukrainian language and its literature: Shevchenko, Lesya Ukrainka, Franko, and how the language developed'),
+    cc('regions',    '🏞️', 'Regions & cities',      'regional identities and cities: Galicia, Bukovyna, Polissia, Podillia, Odesa, Lviv, Kharkiv and Kyiv'),
+    cc('people',     '🌟', 'Famous Ukrainians',     'famous Ukrainians in science, arts, sport and public life, past and present')
+  ]},
+  {id:'daily_c', emo:'🏙️', name:'Everyday life', catLabel:'Category', cats:[
+    cc('transport', '🚇', 'City & transport',    'getting around: metro, marshrutky, trams, trains, taxis and ride apps'),
+    cc('shops',     '🛒', 'Shops & markets',     'shops, supermarkets, kiosks, bazaars, paying by card and Nova Poshta parcels'),
+    cc('home',      '🏠', 'Home & housing',      'apartment blocks, khrushchovky, dachas, heating, utilities and neighbours'),
+    cc('school',    '🎓', 'School & university', 'school and university life: 1 September, the Last Bell, exams and student life'),
+    cc('work',      '💼', 'Work & money',        'working life, salaries, small business (FOP), banking apps and everyday money habits'),
+    cc('apps',      '📱', 'Apps & services',     'everyday digital life: Diia, Monobank, Nova Poshta, Telegram, Viber and delivery apps'),
+    cc('leisure',   '⚽', 'Leisure & sport',     'weekends, football, hiking in the Carpathians, the dacha, cafés and hobbies'),
+    cc('health',    '🩺', 'Health & pharmacies', 'doctors, family doctors, polyclinics, pharmacies and what to say when you are unwell')
+  ]}
 ];
 const CULTURE_EN = [
-  {id:'smalltalk_c', emo:'🗣️', name:'Смолток і ввічливість', promptName:'small talk and politeness norms'},
-  {id:'food_c',      emo:'🍔', name:'Їжа та чайові', promptName:'food culture and tipping'},
-  {id:'holidays_c',  emo:'🎆', name:'Свята і традиції', promptName:'holidays and traditions'},
-  {id:'work_c',      emo:'💼', name:'Робоча культура', promptName:'workplace culture'},
-  {id:'idioms_c',    emo:'💬', name:'Звідки ідіоми', promptName:'origins of common idioms'},
-  {id:'daily_c2',    emo:'🏙️', name:'Побут і звички', promptName:'everyday life and habits'}
+  {id:'smalltalk_c', emo:'🗣️', name:'Смолток і ввічливість', promptName:'small talk and politeness norms', catLabel:'Тема', cats:[
+    cc('weather',     '🌦️', 'Погода й дрібниці',  'weather talk and light chit-chat that keeps a conversation going'),
+    cc('greet',       '👋', 'Привітання',         'greetings and the ritual question How are you? — what answer is really expected'),
+    cc('polite',      '🙏', 'Ввічливі слова',     'please, thank you, sorry and excuse me: how often and how they sound in American versus British English'),
+    cc('compliments', '😊', 'Компліменти',        'giving and receiving compliments and how to respond to them'),
+    cc('invites',     '📅', 'Запрошення',         'invitations and making plans: how to decline politely and what We should get together really means'),
+    cc('space',       '🚫', 'Особистий простір',  'personal space, queues, and sensitive topics such as money, age and politics'),
+    cc('humor',       '😏', 'Гумор і сарказм',    'humor, sarcasm, irony and British understatement')
+  ]},
+  {id:'food_c', emo:'🍔', name:'Їжа та чайові', promptName:'food culture and tipping', catLabel:'Тема', cats:[
+    cc('tipping',     '💵', 'Чайові',             'tipping: how much, when and whom to tip in the US and the UK'),
+    cc('restaurants', '🍽️', 'Ресторани',          'restaurant customs: reservations, ordering, splitting the bill and talking to waiters'),
+    cc('fastfood',    '🍔', 'Фастфуд і дайнери',  'fast food, diners, drive-throughs and takeaway culture'),
+    cc('cafes',       '☕', 'Кава, чай і паби',   'coffee shops, tea culture and pubs'),
+    cc('groceries',   '🛒', 'Супермаркети',       'grocery shopping, supermarkets, portion sizes and food labels'),
+    cc('regional',    '🥧', 'Страви регіонів',    'classic regional dishes of the US and UK, such as barbecue, fish and chips, pies and Tex-Mex'),
+    cc('home',        '🏡', 'Домашні обіди',      'home meals and gatherings: Sunday roast, potlucks, barbecues and school lunches')
+  ]},
+  {id:'holidays_c', emo:'🎆', name:'Свята і традиції', promptName:'holidays and traditions', catLabel:'Свято', cats:[
+    cc('thanksgiving', '🦃', 'День подяки й Різдво',  'Thanksgiving and Christmas traditions in the US and the UK'),
+    cc('civic',        '🇺🇸', 'Національні свята',    'national and civic holidays such as July 4th, Memorial Day, Labor Day, Martin Luther King Jr. Day, Remembrance Sunday and bank holidays'),
+    cc('halloween',    '🎃', 'Гелловін і Великдень',  'Halloween and Easter customs'),
+    cc('british',      '🇬🇧', 'Британські традиції',  'British traditions such as Bonfire Night, Boxing Day, Burns Night and Pancake Day'),
+    cc('parties',      '🎂', 'Вечірки й весілля',     'birthdays, baby showers, weddings and graduation parties'),
+    cc('newyear',      '🥂', 'Новий рік і Валентин',  'New Year’s Eve and Valentine’s Day customs')
+  ]},
+  {id:'work_c', emo:'💼', name:'Робоча культура', promptName:'workplace culture', catLabel:'Тема', cats:[
+    cc('email',     '📧', 'Листи й зустрічі',     'business email etiquette, meetings, scheduling and small talk before meetings'),
+    cc('interview', '🤝', 'Співбесіди',           'job interviews, resumes and CVs, references and networking'),
+    cc('office',    '☕', 'Офісне життя',         'office social life: coffee breaks, happy hours, team lunches and small talk with colleagues'),
+    cc('balance',   '🏖️', 'Відпустки й баланс',   'vacation days, sick days, work-life balance and overtime norms'),
+    cc('feedback',  '🗣️', 'Відгуки й керівники',  'giving and taking feedback, softened criticism, talking to managers and flat versus formal hierarchy'),
+    cc('jargon',    '💬', 'Офісний жаргон',       'common business jargon and buzzwords such as circle back, touch base and low-hanging fruit')
+  ]},
+  {id:'idioms_c', emo:'💬', name:'Звідки ідіоми', promptName:'origins of common idioms', catLabel:'Походження', cats:[
+    cc('sea',     '⚓', 'Море й кораблі',     'idioms that come from sailing and the sea'),
+    cc('war',     '⚔️', 'Війна й зброя',      'idioms that come from war, weapons and the military'),
+    cc('animals', '🐴', 'Тварини й ферма',    'idioms that come from animals, farming and the countryside'),
+    cc('food',    '🍎', 'Їжа та напої',       'idioms that come from food and drink'),
+    cc('books',   '📖', 'Шекспір і Біблія',   'idioms that come from Shakespeare, the Bible and literature'),
+    cc('sport',   '⚾', 'Спорт та ігри',      'idioms that come from baseball, cricket, boxing, cards and other games'),
+    cc('trades',  '🔧', 'Ремесла й торгівля', 'idioms that come from trades, crafts, money and old professions'),
+    cc('history', '👑', 'Історія й королі',   'idioms that come from British and American history, royalty and old customs')
+  ]},
+  {id:'daily_c2', emo:'🏙️', name:'Побут і звички', promptName:'everyday life and habits', catLabel:'Тема', cats:[
+    cc('driving',  '🚗', 'Авто й транспорт',     'driving, public transport, ride-sharing and road etiquette'),
+    cc('housing',  '🏠', 'Житло й сусіди',       'renting, housing, neighbours and the rules of residential life'),
+    cc('shopping', '🛍️', 'Магазини й сервіс',    'shopping habits, returns, customer service, self-checkout and coupons'),
+    cc('school',   '🎓', 'Школа й університет',  'school and university life: grades, campus life and student habits'),
+    cc('health',   '🏥', 'Лікарі й страховка',   'doctors, pharmacies, health insurance and what to say at the doctor'),
+    cc('leisure',  '📱', 'Гаджети й дозвілля',   'phones, streaming, social media and leisure habits'),
+    cc('seasons',  '🌦️', 'Сезони й погода',      'seasonal routines and weather habits: snow days, summer barbecues and daylight saving time')
+  ]}
 ];
 function cultureTopics(){ return DB.dir === 'en' ? CULTURE_EN : CULTURE_UK; }
-function cultureCache(){ P().culture = P().culture || {}; return P().culture; }
+function cultureTopic(id){ return cultureTopics().find(t=>t.id===id) || null; }
+function cultureCache(){ const p = P(); p.culture = (p.culture && typeof p.culture === 'object') ? p.culture : {}; return p.culture; }
+function cultureAll(id){ const a = cultureCache()[id]; return Array.isArray(a) ? a.filter(c=>c && c.phrase && c.phrase.ua) : []; }
+function cultureCat(topic, catId){ return (topic && topic.cats && catId) ? (topic.cats.find(c=>c.id===catId) || null) : null; }
+function cultureCards(id, catId){ const all = cultureAll(id); return catId ? all.filter(c=>c.cat === catId) : all; }
+function cultureFocus(){ const p = P(); p.cultureFocus = (p.cultureFocus && typeof p.cultureFocus === 'object') ? p.cultureFocus : {}; return p.cultureFocus; }
+let cultureTok = 0;           // changes with every screen, so a slow card from an earlier tap can never replace the one you chose
+let cultureRefocus = false;   // after a chip tap the screen redraws: put keyboard focus back on the chosen chip
+// bounded history per topic: 20 mixed cards, 10 per genre/category, 48 in all; the oldest go first
+function trimCultureCards(arr, cat){
+  const same = arr.filter(c=>c && (c.cat || '') === (cat || '')), cap = cat ? 10 : 20;
+  while (same.length > cap){ const old = same.shift(); arr.splice(arr.indexOf(old), 1); }
+  while (arr.length > 48) arr.shift();
+}
 function renderCultureGrid(){
+  cultureTok++; cultureRefocus = false;
   const g = document.getElementById('culturePicker');
   g.classList.remove('hidden');
   document.getElementById('cultureCardWrap').innerHTML = '';
   g.innerHTML = cultureTopics().map(t=>{
-    const n = (cultureCache()[t.id] || []).length;
+    const n = cultureAll(t.id).length;
+    const tease = (t.cats || []).map(c=>c.emo).join('');
     return `<button class="lesson-tile" onclick="openCultureTopic('${t.id}')">
       <div class="emo">${t.emo}</div>
       <div class="t">${esc(t.name)}</div>
+      ${tease ? `<div class="p cat-tease" aria-hidden="true">${tease}</div>` : ''}
       <div class="p">${n ? n + ' ×' : ''}</div>
     </button>`;
   }).join('');
 }
-function openCultureTopic(id){
-  const cards = cultureCache()[id] || [];
-  if (cards.length) showCultureCard(id, cards[cards.length - 1]);
-  else newCultureCard(id);
+function cultureChips(topic, catId, wide){
+  if (!topic.cats || !topic.cats.length) return '';
+  const lab = topic.catLabel || '';
+  const chip = (id, label) => `<button class="pill" aria-pressed="${id === catId}" onclick="pickCultureCat('${topic.id}','${id}')">${label}</button>`;
+  return `<div class="lang-toggle cat-chips${wide ? '' : ' strip'}" data-topic="${topic.id}" role="group" aria-label="${esc(lab)}"><span class="small-label" aria-hidden="true">${esc(lab)}:</span>` +
+    chip('', esc(T('catAny'))) + topic.cats.map(c=>chip(c.id, c.emo + ' ' + esc(c.name))).join('') + `</div>`;
 }
-async function newCultureCard(id){
-  const topic = cultureTopics().find(t=>t.id===id);
+function cultureHeader(topic, catId, wide){
+  return `<div class="row">
+      <button class="btn" onclick="renderCultureGrid()">${T('backTopics')}</button>
+      <button class="btn primary" onclick="newCultureCard('${topic.id}','${catId}')">${T('newCard')}</button>
+    </div>` + cultureChips(topic, catId, wide);
+}
+function setCultureView(html){
   document.getElementById('culturePicker').classList.add('hidden');
-  document.getElementById('cultureCardWrap').innerHTML = '<div class="empty">' + esc(T('loadingCard')) + '</div>';
+  const wrap = document.getElementById('cultureCardWrap');
+  const was = wrap.querySelector('.cat-chips.strip');
+  const keep = was ? {topic: was.getAttribute('data-topic'), x: was.scrollLeft} : null;     // where you had swiped the row to
+  wrap.innerHTML = html;
+  const row = wrap.querySelector('.cat-chips.strip'); if (!row) return;
+  if (keep && keep.topic === row.getAttribute('data-topic')) row.scrollLeft = keep.x;
+  const on = row.querySelector('.pill[aria-pressed="true"]');
+  if (on){
+    const l = on.offsetLeft, r = l + on.offsetWidth;
+    if (l < row.scrollLeft || r > row.scrollLeft + row.clientWidth) row.scrollLeft = Math.max(0, l - (row.clientWidth - on.offsetWidth) / 2);
+  }
+}
+function refocusCultureChip(){
+  if (!cultureRefocus) return;
+  cultureRefocus = false;
+  const a = document.activeElement;
+  if (a && a !== document.body) return;                  // you moved focus yourself: leave it
+  const b = document.querySelector('#cultureCardWrap .cat-chips .pill[aria-pressed="true"]');
+  if (b){ try{ b.focus({preventScroll:true}); }catch(e){} }
+}
+function openCultureTopic(id){
+  const topic = cultureTopic(id); if (!topic) return;
+  cultureRefocus = false;
+  const catId = cultureCat(topic, cultureFocus()[id]) ? cultureFocus()[id] : '';
+  const cards = cultureCards(id, catId);
+  if (cards.length) showCultureCard(id, cards[cards.length - 1], catId);
+  else if (topic.cats && topic.cats.length) showCultureHome(id, catId);     // nothing here yet: let the learner choose before a card is spent
+  else newCultureCard(id, '');
+}
+function showCultureHome(id, catId){
+  const topic = cultureTopic(id); if (!topic) return;
+  cultureTok++; currentPhrase = null;
+  setCultureView(cultureHeader(topic, catId, true) +
+    `<div class="card"><div class="eyebrow">${topic.emo} ${esc(topic.name)}</div>` +
+    `<div class="fb-text">${esc(tf('catPick', {b: T('newCard')}))}</div></div>`);
+  refocusCultureChip();
+}
+function pickCultureCat(id, catId){
+  const topic = cultureTopic(id); if (!topic) return;
+  if (catId && !cultureCat(topic, catId)) catId = '';
+  cultureFocus()[id] = catId; saveDB();
+  cultureRefocus = true;
+  const cards = cultureCards(id, catId);
+  if (cards.length) showCultureCard(id, cards[cards.length - 1], catId);      // already have one: no new card is spent
+  else newCultureCard(id, catId);
+}
+async function newCultureCard(id, catId){
+  const topic = cultureTopic(id); if (!topic) return;
+  const cat = cultureCat(topic, catId);
+  catId = cat ? cat.id : '';
+  const prof = P(), tok = ++cultureTok;                // the profile this card belongs to, even if you switch direction while it loads
+  if (topic.cats && topic.cats.length) cultureFocus()[id] = catId;
   currentPhrase = null;
-  const seen = (cultureCache()[id] || []).map(c=>c.title).slice(-12);
+  setCultureView(cultureHeader(topic, catId) + '<div class="empty" role="status">' + esc(T('loadingCard')) + '</div>');
+  const seen = cultureCards(id, catId).map(c=>c.title).slice(-12);
   const cultureName = DB.dir === 'en' ? 'American and British everyday culture' : 'Ukrainian culture';
+  const focus = cat ? `Focus this card on one specific aspect of the topic: ${cat.hint}. ` : '';
   try{
     const card = await callClaude(
       `You are a vivid, warm cultural guide to ${cultureName} for language learners. Respond ONLY with minified JSON, no markdown.`,
       [{role:'user', content:
-        `Create ONE engaging culture card about "${topic.promptName || topic.name}" for a ${LC().helperName}-speaking learner of ${LC().targetName}. ` +
+        `Create ONE engaging culture card about "${topic.promptName || topic.name}" for a ${LC().helperName}-speaking learner of ${LC().targetName}. ` + focus +
         `Avoid these already-seen titles: ${JSON.stringify(seen)}. ` +
-        `Return JSON exactly: {"title":"short catchy title in ${LC().helperName}","body":"two short vivid, specific, practical paragraphs in ${LC().helperName}, separated by \\n\\n, no markdown","phrase":{"ua":"one authentic ${LC().targetName} phrase connected to this topic","translit":"${translitSpec()}","en":"${LC().helperName} meaning"},"fact":"one memorable fact in ${LC().helperName}","factTone":"'light' for a playful/quirky fact, or 'serious' for anything about tragedy, war, oppression, death, or historical trauma — and when serious, write the fact respectfully and soberly, never flippantly"}`
+        `Return JSON exactly: {"title":"short catchy title in ${LC().helperName}","body":"two short vivid, specific, practical paragraphs in ${LC().helperName}, separated by \\n\\n, no markdown","phrase":{"ua":"one authentic ${LC().targetName} phrase connected to this ${cat ? 'genre or category' : 'topic'}, natural spoken language a learner can reuse (not a line from a song or poem)","translit":"${translitSpec()}","en":"${LC().helperName} meaning"},"fact":"one memorable fact in ${LC().helperName}","factTone":"'light' for a playful/quirky fact, or 'serious' for anything about tragedy, war, oppression, death, or historical trauma — and when serious, write the fact respectfully and soberly, never flippantly"}`
       }]
     );
-    const cache = cultureCache();
-    cache[id] = cache[id] || [];
-    cache[id].push(card);
-    if (cache[id].length > 20) cache[id] = cache[id].slice(-20);
+    if (!card || typeof card !== 'object' || !card.phrase || !card.phrase.ua) throw new Error('bad card');
+    if (cat) card.cat = cat.id;
+    const cache = (prof.culture = (prof.culture && typeof prof.culture === 'object') ? prof.culture : {});
+    const arr = cache[id] = Array.isArray(cache[id]) ? cache[id] : [];
+    arr.push(card);
+    trimCultureCards(arr, card.cat || '');
     saveDB();
-    showCultureCard(id, card);
+    if (tok !== cultureTok) return;                                     // you tapped something else meanwhile: the card is saved, the screen stays as you left it
+    if (mode !== 'culture'){ renderCultureGrid(); return; }             // you left the Culture tab: keep the card, but no sound and no change to the current phrase
+    showCultureCard(id, card, catId);
   }catch(e){
-    document.getElementById('cultureCardWrap').innerHTML = '<div class="empty">' + esc(tutorErrorMsg()) + '</div>' +
-      '<div class="row" style="justify-content:center"><button class="btn" onclick="renderCultureGrid()">' + esc(T('backTopics')) + '</button></div>';
+    if (tok !== cultureTok) return;
+    setCultureView(cultureHeader(topic, catId) + '<div class="empty" role="status">' + esc(tutorErrorMsg()) + '</div>');
+    refocusCultureChip();
   }
 }
-function showCultureCard(id, card){
-  const topic = cultureTopics().find(t=>t.id===id);
-  document.getElementById('culturePicker').classList.add('hidden');
+function showCultureCard(id, card, catId){
+  const topic = cultureTopic(id);
+  if (!topic || !card || !card.phrase || !card.phrase.ua) return;
+  cultureTok++;                                                         // a card still loading from an earlier tap must not replace this one
+  catId = cultureCat(topic, catId) ? catId : '';
+  const own = cultureCat(topic, card.cat);
   currentPhrase = Object.assign({theme:'culture', hint:null}, card.phrase);
   const paras = String(card.body || '').split(/\n\n+/).map(b=>'<p style="margin-bottom:10px">' + esc(b) + '</p>').join('');
-  document.getElementById('cultureCardWrap').innerHTML = `
-    <div class="row">
-      <button class="btn" onclick="renderCultureGrid()">${T('backTopics')}</button>
-      <button class="btn primary" onclick="newCultureCard('${id}')">${T('newCard')}</button>
-    </div>
+  setCultureView(cultureHeader(topic, catId) + `
     <div class="card">
-      <div class="eyebrow">${topic.emo} ${esc(topic.name)}</div>
+      <div class="eyebrow">${topic.emo} ${esc(topic.name)}${own ? ' · ' + own.emo + ' ' + esc(own.name) : ''}</div>
       <div class="ua-big" style="font-size:1.2rem;margin-bottom:12px">${esc(card.title)}</div>
       <div class="fb-text">${paras}</div>
     </div>
@@ -2893,8 +3183,9 @@ function showCultureCard(id, card){
       <div class="heard">${T('heard')} <b id="cultureFbHeard"></b></div>
       <div class="fb-text" id="cultureFbText"></div>
     </div>
-    <div class="status" style="${factIsSerious(card)?'background:#eef1f6;border-left:4px solid var(--sky-deep)':'background:var(--wheat)'}"><b>${factIsSerious(card)?T('factSerious'):T('funFact')}</b> ${esc(card.fact)}</div>`;
+    <div class="status" style="${factIsSerious(card)?'background:#eef1f6;border-left:4px solid var(--sky-deep)':'background:var(--wheat)'}"><b>${factIsSerious(card)?T('factSerious'):T('funFact')}</b> ${esc(card.fact)}</div>`);
   speakUa(card.phrase.ua, 0.9);
+  refocusCultureChip();
 }
 
 /* ================= LESSONS ================= */
