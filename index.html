@@ -983,7 +983,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v46';
+const APP_V = 'v47';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -1611,7 +1611,7 @@ async function startMicSession(){
   const HARD_DEADLINE = Date.now() + 25000;
   let idleTimer = null, hardTimer = null;
   let failMsg = '';                      // why the mic could not work (blocked, offline...), shown instead of "didn't catch that"
-  let stopWatch = null, speaking = false;
+  let stopWatch = null;
   // Ask the recognizer to stop. If it never answers with "end" (some phones), end the session ourselves.
   const forceFinish = ()=>{
     if (finished) return;
@@ -1625,7 +1625,6 @@ async function startMicSession(){
     if (!stopWatch) stopWatch = setTimeout(forceFinish, 4000);      // armed once, by the first request
   };
   micRequestStop = requestStop; micForceFinish = forceFinish;
-  const stopSoon = (ms)=>{ if (finished) return; clearTimeout(idleTimer); idleTimer = setTimeout(requestStop, ms); };
   // Collapse Android's growing-snapshot/repeat finals; keep genuinely new segments.
   const collapseSegs = (arr)=>{
     const lower = t => t.trim().toLowerCase();
@@ -1665,7 +1664,23 @@ async function startMicSession(){
   const need = micTargetWords(lang);                  // words expected (0 = free speech)
   const NO_SPEECH_MS = 6500;                          // nothing heard at all: give up after this long
   const complete = ()=> need > 0 && wordCount(joinSegs(collapseSegs(committed.concat(finalsRaw)))) >= Math.max(1, Math.ceil(need * 0.8));
-  const graceMs = ()=> complete() ? 600 : (need > 0 ? 2600 : 2000);
+  const looksComplete = ()=> need > 0 && wordCount(allText()) >= Math.max(1, Math.ceil(need * 0.8));    // counts the live (not yet final) words too
+  // Silence watchdog. The phone does not always say when you stop (a streaming recogniser sends no speechend and no final
+  // result until the app calls stop()), so the decision rests only on what we can always see: has the transcript changed?
+  let lastActive = Date.now(), lastHeard = '', speechStarted = false, speechEndedAt = 0;
+  const touch = ()=>{ lastActive = Date.now(); };
+  const quietMs = ()=>{
+    if (!allText()) return speechStarted ? (speechEndedAt ? 3000 : 8000) : NO_SPEECH_MS;     // nothing heard yet
+    if (complete()) return 600;                                                              // a final result already covers it
+    if (looksComplete()) return wordCount(allText()) >= need ? 1200 : 1800;                  // what the recogniser shows covers it: about its own end-of-speech wait (a little longer while a word may still be coming)
+    return need > 0 ? (need > 6 ? 3400 : 2600) : 2000;                                      // part of a phrase / free speech: a short grace
+  };
+  const armIdle = ()=>{
+    if (finished) return;
+    clearTimeout(idleTimer);
+    const from = (!allText() && speechEndedAt) ? speechEndedAt : lastActive;                  // heard you stop but got nothing: count from there
+    idleTimer = setTimeout(requestStop, Math.max(0, from + quietMs() - Date.now()));
+  };
   const finishMic = ()=>{
     if (finished) return;                 // exactly once per session
     finished = true;
@@ -1694,13 +1709,14 @@ async function startMicSession(){
     else setMicLabel((mode === 'alphabet' && currentPhrase && currentPhrase.ua && lang === LC().target)
       ? tf('noCatchWord', {w: currentPhrase.ua}) : T('noCatch'));
   };
-  // Once something has been captured, silence should END the session quickly.
+  // Once something has been captured, silence should END the session quickly - whatever events this phone sends.
   // (Resetting to a long wait on every silent restart is what hung the mic.)
-  recognition.onstart = ()=>{ speaking = false; stopSoon(allText() ? graceMs() : NO_SPEECH_MS); };
-  // It also tells us when it hears you start and stop talking: never step in while you are mid-sentence, and if it
-  // heard you but produced nothing, do not wait out the full silence timeout.
-  recognition.onsoundstart = recognition.onspeechstart = ()=>{ speaking = true; stopSoon(8000); };
-  recognition.onspeechend = recognition.onsoundend = ()=>{ speaking = false; stopSoon(allText() ? graceMs() : 3000); };
+  recognition.onstart = ()=>{ speechStarted = false; speechEndedAt = 0; touch(); armIdle(); };
+  // The sound events only matter while nothing has been heard: they say "it heard you, text is coming" (wait a little
+  // longer) and, if it heard you stop but produced nothing, "do not wait out the full silence timeout". Once there is
+  // text, only NEW text counts as the learner still talking (a phone that never sends speechend would otherwise hold the mic).
+  recognition.onsoundstart = recognition.onspeechstart = ()=>{ speechStarted = true; speechEndedAt = 0; if (!allText()) touch(); armIdle(); };
+  recognition.onspeechend = recognition.onsoundend = ()=>{ speechEndedAt = Date.now(); armIdle(); };
   // Audio capture goes live only now - THIS is when it is safe to speak.
   recognition.onaudiostart = ()=>{
     if (finished) return;
@@ -1714,8 +1730,10 @@ async function startMicSession(){
       else interim += pickAlt(e.results[i], lang);
     }
     lastInterim = interim;
-    setMicLabel('“' + allText() + '”');
-    stopSoon(speaking && !complete() ? 8000 : graceMs());   // still talking: wait; a complete phrase ends almost at once; otherwise a short grace
+    const heardNow = allText();
+    setMicLabel('“' + heardNow + '”');
+    if (heardNow !== lastHeard){ lastHeard = heardNow; touch(); }     // new words: the learner is still going
+    armIdle();                                                        // a complete phrase ends almost at once; otherwise a short grace
   };
   recognition.onend = ()=>{
     if (finished) return;
@@ -1730,7 +1748,7 @@ async function startMicSession(){
       finalsRaw = []; lastInterim = '';
       if (!complete()){                    // phrase not finished yet: resume and listen for the rest
         restarts++;
-        try{ recognition.start(); return; }catch(err){ /* fall through */ }
+        try{ recognition.start(); speechStarted = false; speechEndedAt = 0; touch(); armIdle(); return; }catch(err){ /* fall through */ }
       }
     }
     finishMic();
@@ -1757,6 +1775,7 @@ async function startMicSession(){
   try{
     recognition.start();
     listening = true;
+    touch(); armIdle();                 // the watchdog runs even if this phone never sends 'start'
     // Absolute guard: no matter what the recognizer does, this session ends.
     hardTimer = setTimeout(()=>{
       micStopRequested = true;
