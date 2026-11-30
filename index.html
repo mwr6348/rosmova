@@ -983,7 +983,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v47';
+const APP_V = 'v48';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -1603,7 +1603,9 @@ async function startMicSession(){
   recognition = new SR();
   recognition.lang = lang;
   recognition.interimResults = true;
-  recognition.continuous = true;    // keep listening through natural pauses
+  // Android: continuous mode makes the phone's recogniser a dictation that never ends by itself (the mic then hangs on).
+  // With it off, the phone closes the session about a second after you stop; pauses are covered by resuming (onend).
+  recognition.continuous = !IS_ANDROID;
   recognition.maxAlternatives = 3;
   micStopRequested = false;
   let committed = [], finalsRaw = [], lastInterim = '';
@@ -1670,7 +1672,7 @@ async function startMicSession(){
   let lastActive = Date.now(), lastHeard = '', speechStarted = false, speechEndedAt = 0;
   const touch = ()=>{ lastActive = Date.now(); };
   const quietMs = ()=>{
-    if (!allText()) return speechStarted ? (speechEndedAt ? 3000 : 8000) : NO_SPEECH_MS;     // nothing heard yet
+    if (!allText()) return speechStarted ? (speechEndedAt ? 3000 : 5000) : NO_SPEECH_MS;     // nothing heard yet
     if (complete()) return 600;                                                              // a final result already covers it
     if (looksComplete()) return wordCount(allText()) >= need ? 1200 : 1800;                  // what the recogniser shows covers it: about its own end-of-speech wait (a little longer while a word may still be coming)
     return need > 0 ? (need > 6 ? 3400 : 2600) : 2000;                                      // part of a phrase / free speech: a short grace
