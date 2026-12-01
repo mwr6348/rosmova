@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Rozmova — Speak Ukrainian</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07122a">
@@ -620,6 +620,17 @@
   /* chip rows read centred, like everything else on the page (the one-row swipeable strip keeps its left edge) */
   .lang-toggle{justify-content:center}
   #setupPanel .status{justify-content:center}
+
+  /* ================= v49 ================= */
+  /* the app is drawn behind the phone's bottom navigation bar (no coloured strip); controls stay clear of it */
+  body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .mic-dock{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  /* an open Alphabet letter: previous / all letters / next */
+  .alpha-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:0 auto 12px;max-width:520px}
+  .alpha-nav .btn{white-space:nowrap}
+  .alpha-nav .prev{justify-self:start}
+  .alpha-nav .next{justify-self:end}
+  .alpha-nav .btn:disabled{visibility:hidden}
 </style>
 </head>
 <body>
@@ -742,7 +753,7 @@
 
   <!-- ============ ALPHABET ============ -->
   <section id="alphabetPane" class="hidden">
-    <div class="row">
+    <div class="row" id="alphaTop">
       <span class="small-label" id="alphaNote">All 33 letters. Tap one to hear it and practice a word that uses it.</span>
       <button class="btn primary" id="alphaQuizBtn" onclick="startAlphaQuiz()">🎧 Sound quiz</button>
     </div>
@@ -983,7 +994,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v48';
+const APP_V = 'v49';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -1041,7 +1052,7 @@ en: {
   loadingCard:'Leya is writing your culture card\u2026', micCulture:'Open a card, then say its key phrase',
   catAny:'\u2728 Any', catPick:'Pick one above to focus your card \u2014 or tap \u201c%b\u201d for a surprise.', genreLabel:'Genre',
   chartTitle:'Last 14 days', gtOpen:'Opened Google Translate \u2014 tap the \ud83d\udd0a speaker there.', noExport:'No saved words yet.',
-  voiceSpeed:'Voice speed', navHome:'Home', themeLabel:'Theme', themeNight:'🌙 Night', themeLight:'☀️ Light', themeAuto:'◐ Auto', dueT:'Cards due today', dueS:'A 3-minute review keeps your streak.', dueGo:'Go →', wotdLab1:'СЛОВО ДНЯ', wotdLab2:'Word of the day', wotdSay:'Hear the word', wotdSave:'Add to My words', wotdSaved:'Saved in My words', wotdMic:'Say it', wotdDone:'Done', wotdListening:'Listening… say it now', wotdGreat:'✓ Great — I heard “%w”', wotdClose:'Almost — I heard “%w”. Try again!', wotdMiss:'I heard “%w” — listen and try again', wotdWrongLang:'Heard another language. Gboard → Voice typing → turn off “Faster voice typing”.', navStyle:'Menu style', navTiles:'▦ Tiles', navMenu2:'▾ Menu', navTabs:'— Tabs', streakStart:'Practice today to start a streak', streakToday:'-day streak \u2014 today is done!', streakKeep:'-day streak \u2014 practice today to keep it alive', freezeBanked:'freeze banked',
+  voiceSpeed:'Voice speed', navHome:'Home', themeLabel:'Theme', themeNight:'🌙 Night', themeLight:'☀️ Light', themeAuto:'◐ Auto', dueT:'Cards due today', dueS:'A 3-minute review keeps your streak.', dueGo:'Go →', wotdLab1:'СЛОВО ДНЯ', wotdLab2:'Word of the day', wotdSay:'Hear the word', wotdSave:'Add to My words', wotdSaved:'Saved in My words', wotdMic:'Say it', allLetters:'All letters', prevLetter:'Previous letter', nextLetter:'Next letter', wotdDone:'Done', wotdListening:'Listening… say it now', wotdGreat:'✓ Great — I heard “%w”', wotdClose:'Almost — I heard “%w”. Try again!', wotdMiss:'I heard “%w” — listen and try again', wotdWrongLang:'Heard another language. Gboard → Voice typing → turn off “Faster voice typing”.', navStyle:'Menu style', navTiles:'▦ Tiles', navMenu2:'▾ Menu', navTabs:'— Tabs', streakStart:'Practice today to start a streak', streakToday:'-day streak \u2014 today is done!', streakKeep:'-day streak \u2014 practice today to keep it alive', freezeBanked:'freeze banked',
   tabGrammar:'📝 Grammar', tabListen:'🎧 Listen', listenNote:'Hear a sentence, then say what it means or type it out — trains your ear for real speech.', listenModeLabel:'Mode:', listenComp:'Comprehension', listenDict:'Dictation', loadingClip:'Preparing a clip…', listenAskMeaning:'What does it mean? (type in English)', listenAskType:'Type exactly what you heard (in Ukrainian)', phMeaning:'meaning in English…', phType:'type in Ukrainian…', replayWord:'Replay', slowWord:'Slow', matchLabel:'match', micListen:'Tap New clip to hear a sentence', grammarNote:'Bite-size grammar lessons with instant practice drills.', loadingGrammar:'Writing your lesson…', examples:'Examples', practice:'Practice', grammarDone:'Drills complete!', micGrammar:'Grammar drills use typing', freeChat:'Free chat', tabPhoto:'📸 Photo', photoNote:'Snap a photo and learn the Ukrainian words for what you see.', photoBtnText:'Take a photo', photoAnalyzing:'Looking at your photo…', photoNone:'No clear objects found — try another photo.', photoSaveAll:'Save all to my words', photoAnother:'Another photo', photoSaved:'Saved to your words.', micPhoto:'Take a photo to learn words', micWarmup:'Getting the mic ready…', listenWord:'Listen', qTryAgain:'Not quite — try one more.', qSecondTry:'%n on the second try', skipOne:'Skip this one', tabQuiz:'🧠 Quiz', micQuiz:'Tap to speak your answer', quizIntro:'A short quiz built from what you\'ve been learning lately — your saved words, the alphabet, grammar drills, and numbers.', quizStart:'Start quiz', quizAgain:'Another quiz', quizExit:'Done', quizDone:'Quiz complete!', quizEmpty:'Nothing to quiz yet — try a lesson or save a few words first, then come back.', qSrcWords:'My words', qSrcAlpha:'Alphabet', qSrcGrammar:'Grammar', qSrcNumbers:'Numbers', qSrcSpeak:'Speaking', qWhatMeans:'What does «%w» mean?', qWhichIs:'Which one means “%m”?', qWhichLetter:'Which letter makes the sound %s?', qHearNumber:'Tap play, then choose the number you heard.', qSayThis:'Say this in Ukrainian', qSayHint:'Tap the mic and say it from memory.', qTeach:'Remember:', qCorrectIs:'The correct answer is', qWhyMeans:'«%w» is the word that means “%m”.', qWhySound:'«%L» makes the sound %s.', qWhyDrill:'That\'s the answer to a different question: “%q”.', qWhyNumber:'The audio said %h, not %p.', qLetterTeach:'«%L» makes the sound %s — as in %w (%m).', qNumberTeach:'The number was %h.', wrongLangHeard:'Your phone heard that in the wrong language (“%s”) — not your pronunciation. Fix: Gboard → Voice typing → turn OFF “Faster voice typing” (on-device has no Ukrainian, so it falls back to English), and stay online. Then tap the mic again.', tapWordHint:'Tap any word to hear it', tabMusic:'🎵 Music', musicNote:'Discover Ukrainian music, podcasts, and shows picked for your level.', musicKindLabel:'Find:', musicKindMusic:'🎵 Music', musicKindPod:'🎙 Podcasts', musicKindShow:'📺 Shows', musicLoading:'Finding recommendations…', musicFind:'Find it', musicNone:'No picks right now — try again.', recommend:'Recommend', micMusic:'Discover music, podcasts & shows', compareTitle:'Compare with a friend', compareNote:'Share your code or paste a friend\'s to compare progress — no account needed.', compareShare:'📤 Share', compareAdd:'📥 Add code', compareYourCode:'Copy this and send it to your friend:', copy:'Copy', copied:'Copied!', friendAdded:'Added %n.', friendBad:'That code didn\'t work — check you copied all of it.', name:'Name', yourName:'Your name', badgesTitle:'Badges', badgeEarned:'Earned:', bW10:'10 words', bW50:'50 words', bW100:'100 words', bS7:'7-day streak', bS30:'30-day streak', bM10:'10 mastered', bA50:'50 tries', bA200:'200 tries', bP90:'90+ average',
   tabNumbers:'\ud83d\udd22 Numbers', tabTwisters:'\ud83d\udc3e Twisters',
   numbersNote:'Hear a number, type the digits. Range grows with your level.', numbersEyebrow:'What number is this?', micNumber:'Type the number you hear',
@@ -1105,7 +1116,7 @@ uk: {
   loadingCard:'\u041b\u0435\u044f \u043f\u0438\u0448\u0435 \u0442\u0432\u043e\u044e \u043a\u0443\u043b\u044c\u0442\u0443\u0440\u043d\u0443 \u043a\u0430\u0440\u0442\u043a\u0443\u2026', micCulture:'\u0412\u0456\u0434\u043a\u0440\u0438\u0439 \u043a\u0430\u0440\u0442\u043a\u0443 \u0456 \u0441\u043a\u0430\u0436\u0438 \u043a\u043b\u044e\u0447\u043e\u0432\u0443 \u0444\u0440\u0430\u0437\u0443',
   catAny:'✨ Будь-яке', catPick:'Обери напрям угорі — або натисни «%b» для сюрпризу.', genreLabel:'Жанр',
   chartTitle:'\u041e\u0441\u0442\u0430\u043d\u043d\u0456 14 \u0434\u043d\u0456\u0432', gtOpen:'\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u043e Google Translate \u2014 \u043d\u0430\u0442\u0438\u0441\u043d\u0438 \ud83d\udd0a \u0442\u0430\u043c.', noExport:'\u041f\u043e\u043a\u0438 \u043d\u0435\u043c\u0430\u0454 \u0441\u043b\u0456\u0432.',
-  voiceSpeed:'\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c \u0433\u043e\u043b\u043e\u0441\u0443', navHome:'Головна', themeLabel:'Тема', themeNight:'🌙 Ніч', themeLight:'☀️ День', themeAuto:'◐ Авто', dueT:'Картки на сьогодні', dueS:'Три хвилини повторення зберігають серію.', dueGo:'Далі →', wotdLab1:'WORD OF THE DAY', wotdLab2:'Слово дня', wotdSay:'Прослухати слово', wotdSave:'Додати до моїх слів', wotdSaved:'Збережено в моїх словах', wotdMic:'Скажи', wotdDone:'Готово', wotdListening:'Слухаю… скажи слово', wotdGreat:'✓ Чудово — я почув «%w»', wotdClose:'Майже — я почув «%w». Ще раз!', wotdMiss:'Я почув «%w» — послухай і спробуй ще', wotdWrongLang:'Почув іншу мову. Gboard → Голосове введення → вимкни «Швидке голосове введення».', navStyle:'\u0421\u0442\u0438\u043b\u044c \u043c\u0435\u043d\u044e', navTiles:'▦ \u041f\u043b\u0438\u0442\u043a\u0438', navMenu2:'▾ \u041c\u0435\u043d\u044e', navTabs:'— \u0412\u043a\u043b\u0430\u0434\u043a\u0438', streakStart:'\u041f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456, \u0449\u043e\u0431 \u043f\u043e\u0447\u0430\u0442\u0438 \u0441\u0435\u0440\u0456\u044e', streakToday:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0433\u043e\u0442\u043e\u0432\u043e!', streakKeep:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456', freezeBanked:'\u0437\u0430\u043c\u043e\u0440\u043e\u0437\u043a\u0430',
+  voiceSpeed:'\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c \u0433\u043e\u043b\u043e\u0441\u0443', navHome:'Головна', themeLabel:'Тема', themeNight:'🌙 Ніч', themeLight:'☀️ День', themeAuto:'◐ Авто', dueT:'Картки на сьогодні', dueS:'Три хвилини повторення зберігають серію.', dueGo:'Далі →', wotdLab1:'WORD OF THE DAY', wotdLab2:'Слово дня', wotdSay:'Прослухати слово', wotdSave:'Додати до моїх слів', wotdSaved:'Збережено в моїх словах', wotdMic:'Скажи', allLetters:'Усі звуки', prevLetter:'Попередній звук', nextLetter:'Наступний звук', wotdDone:'Готово', wotdListening:'Слухаю… скажи слово', wotdGreat:'✓ Чудово — я почув «%w»', wotdClose:'Майже — я почув «%w». Ще раз!', wotdMiss:'Я почув «%w» — послухай і спробуй ще', wotdWrongLang:'Почув іншу мову. Gboard → Голосове введення → вимкни «Швидке голосове введення».', navStyle:'\u0421\u0442\u0438\u043b\u044c \u043c\u0435\u043d\u044e', navTiles:'▦ \u041f\u043b\u0438\u0442\u043a\u0438', navMenu2:'▾ \u041c\u0435\u043d\u044e', navTabs:'— \u0412\u043a\u043b\u0430\u0434\u043a\u0438', streakStart:'\u041f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456, \u0449\u043e\u0431 \u043f\u043e\u0447\u0430\u0442\u0438 \u0441\u0435\u0440\u0456\u044e', streakToday:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043d\u0430 \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456 \u0433\u043e\u0442\u043e\u0432\u043e!', streakKeep:'-\u0434\u0435\u043d\u043d\u0430 \u0441\u0435\u0440\u0456\u044f \u2014 \u043f\u043e\u0442\u0440\u0435\u043d\u0443\u0439\u0441\u044f \u0441\u044c\u043e\u0433\u043e\u0434\u043d\u0456', freezeBanked:'\u0437\u0430\u043c\u043e\u0440\u043e\u0437\u043a\u0430',
   tabGrammar:'📝 Граматика', tabListen:'🎧 Слухання', listenNote:'Послухай речення і скажи, що воно означає, або надрукуй його — тренує слух.', listenModeLabel:'Режим:', listenComp:'Розуміння', listenDict:'Диктант', loadingClip:'Готую запис…', listenAskMeaning:'Що це означає? (українською)', listenAskType:'Надрукуй, що почув (англійською)', phMeaning:'значення українською…', phType:'друкуй англійською…', replayWord:'Ще раз', slowWord:'Повільно', matchLabel:'збіг', micListen:'Натисни «Новий запис»', grammarNote:'Короткі уроки граматики з миттєвою практикою.', loadingGrammar:'Пишу урок…', examples:'Приклади', practice:'Практика', grammarDone:'Вправи завершено!', micGrammar:'Вправи — друкуванням', freeChat:'Вільний чат', tabPhoto:'📸 Фото', photoNote:'Сфотографуй щось і вивчи англійські слова для того, що бачиш.', photoBtnText:'Зробити фото', photoAnalyzing:'Дивлюся на фото…', photoNone:'Чітких обʼєктів не знайдено — спробуй інше фото.', photoSaveAll:'Зберегти всі', photoAnother:'Інше фото', photoSaved:'Збережено.', micPhoto:'Зроби фото, щоб вивчати слова', micWarmup:'Готую мікрофон…', listenWord:'Прослухати', qTryAgain:'Не зовсім — спробуй ще раз.', qSecondTry:'%n з другої спроби', skipOne:'Пропустити', tabQuiz:'🧠 Вікторина', micQuiz:'Натисни, щоб сказати відповідь', quizIntro:'Коротка вікторина з того, що ти нещодавно вивчав — твої слова, алфавіт, граматика та числа.', quizStart:'Почати', quizAgain:'Ще одна', quizExit:'Готово', quizDone:'Вікторину завершено!', quizEmpty:'Поки немає матеріалу — пройди урок або збережи кілька слів, потім повертайся.', qSrcWords:'Мої слова', qSrcAlpha:'Алфавіт', qSrcGrammar:'Граматика', qSrcNumbers:'Числа', qSrcSpeak:'Мовлення', qWhatMeans:'Що означає «%w»?', qWhichIs:'Що означає “%m”?', qWhichLetter:'Яка літера дає звук %s?', qHearNumber:'Натисни відтворення і вибери число, яке почув.', qSayThis:'Скажи це англійською', qSayHint:'Натисни мікрофон і скажи з памʼяті.', qTeach:'Запамʼятай:', qCorrectIs:'Правильна відповідь —', qWhyMeans:'«%w» — це слово, яке означає “%m”.', qWhySound:'«%L» дає звук %s.', qWhyDrill:'Це відповідь на інше питання: “%q”.', qWhyNumber:'Прозвучало %h, а не %p.', qLetterTeach:'«%L» дає звук %s — як у %w (%m).', qNumberTeach:'Це було число %h.', wrongLangHeard:'Телефон розпізнав це іншою мовою («%s») — це не твоя вимова. Виправлення: Gboard → Голосове введення → вимкни «Швидке голосове введення», і будь онлайн. Потім натисни мікрофон ще раз.', tapWordHint:'Торкнись будь-якого слова, щоб почути його', tabMusic:'🎵 Музика', musicNote:'Відкривай англійську музику, подкасти та шоу для свого рівня.', musicKindLabel:'Знайти:', musicKindMusic:'🎵 Музика', musicKindPod:'🎙 Подкасти', musicKindShow:'📺 Шоу', musicLoading:'Шукаю рекомендації…', musicFind:'Знайти', musicNone:'Поки немає — спробуй ще.', recommend:'Порадити', micMusic:'Музика, подкасти та шоу', compareTitle:'Порівняння з другом', compareNote:'Поділись кодом або встав код друга, щоб порівняти прогрес — без акаунтів.', compareShare:'📤 Поділитися', compareAdd:'📥 Додати код', compareYourCode:'Скопіюй і надішли другові:', copy:'Копіювати', copied:'Скопійовано!', friendAdded:'Додано %n.', friendBad:'Код не спрацював — перевір, чи скопійовано повністю.', name:'Імʼя', yourName:'Твоє імʼя', badgesTitle:'Значки', badgeEarned:'Отримано:', bW10:'10 слів', bW50:'50 слів', bW100:'100 слів', bS7:'7 днів поспіль', bS30:'30 днів поспіль', bM10:'10 засвоєно', bA50:'50 спроб', bA200:'200 спроб', bP90:'90+ середній',
   tabNumbers:'\ud83d\udd22 \u0427\u0438\u0441\u043b\u0430', tabTwisters:'\ud83d\udc3e \u0421\u043a\u043e\u0440\u043e\u043c\u043e\u0432\u043a\u0438',
   numbersNote:'\u041f\u043e\u0447\u0443\u0439 \u0447\u0438\u0441\u043b\u043e \u0442\u0430 \u0432\u0432\u0435\u0434\u0438 \u0446\u0438\u0444\u0440\u0438. \u0414\u0456\u0430\u043f\u0430\u0437\u043e\u043d \u0440\u043e\u0441\u0442\u0435 \u0437 \u0440\u0456\u0432\u043d\u0435\u043c.', numbersEyebrow:'\u042f\u043a\u0435 \u0446\u0435 \u0447\u0438\u0441\u043b\u043e?', micNumber:'\u0412\u0432\u0435\u0434\u0438 \u043f\u043e\u0447\u0443\u0442\u0435 \u0447\u0438\u0441\u043b\u043e',
@@ -2150,7 +2161,7 @@ async function newTwister(){
 }
 
 /* ================= CUSTOM IMPORT ================= */
-function toggleImport(){ document.getElementById('importBox').classList.toggle('hidden'); }
+function toggleImport(){ document.getElementById('importBox').classList.toggle('hidden'); navSync(); }
 /* Proper CSV reader: handles quotes, escaped quotes and embedded commas. */
 function parseCSV(text){
   const rows=[]; let row=[], cur='', inQ=false;
@@ -2402,12 +2413,14 @@ function renderGrammarGrid(){
   const g=document.getElementById('grammarPicker'); if(!g) return;
   g.classList.remove('hidden');
   document.getElementById('grammarWrap').innerHTML='';
+  navSync();
   g.innerHTML=grammarTopics().map(t=>`<button class="lesson-tile" onclick="openGrammar('${t.id}')"><div class="emo">${t.emo}</div><div class="t">${esc(t.name)}</div></button>`).join('');
 }
 let grammarLesson=null;
 async function openGrammar(id){
   const t=grammarTopics().find(x=>x.id===id);
   document.getElementById('grammarPicker').classList.add('hidden');
+  navSync();
   document.getElementById('grammarWrap').innerHTML='<div class="empty">'+esc(T('loadingGrammar'))+'</div>';
   currentPhrase=null;
   try{
@@ -3207,6 +3220,7 @@ function renderCultureGrid(){
   const g = document.getElementById('culturePicker');
   g.classList.remove('hidden');
   document.getElementById('cultureCardWrap').innerHTML = '';
+  navSync();
   g.innerHTML = cultureTopics().map(t=>{
     const n = cultureAll(t.id).length;
     const tease = (t.cats || []).map(c=>c.emo).join('');
@@ -3233,6 +3247,7 @@ function cultureHeader(topic, catId, wide){
 }
 function setCultureView(html){
   document.getElementById('culturePicker').classList.add('hidden');
+  navSync();
   const wrap = document.getElementById('cultureCardWrap');
   const was = wrap.querySelector('.cat-chips.strip');
   const keep = was ? {topic: was.getAttribute('data-topic'), x: was.scrollLeft} : null;     // where you had swiped the row to
@@ -4026,12 +4041,33 @@ function toggleNavOpen(){ setNavOpen(!navOpen); }
 // ---- back navigation: in-app Home button + the phone's own Back gesture ----
 let navDepth = 0, histIgnore = false, inBack = false;
 try{ history.replaceState({rz:0}, ''); }catch(e){}
+// Something open INSIDE the current section (one Back step closes it before the section itself is left).
+function subView(){ try{ return subViewNow(); }catch(e){ return null; } }     // (safe while the page is still starting up)
+function subViewNow(){
+  const hid = id => { const e = document.getElementById(id); return !!e && e.classList.contains('hidden'); };
+  if (mode === 'alphabet'){
+    if (quiz && !hid('alphaQuiz')) return endAlphaQuiz;
+    if (alphaOpen != null) return closeLetter;
+  }
+  if (mode === 'culture' && hid('culturePicker')) return renderCultureGrid;
+  if (mode === 'grammar' && hid('grammarPicker')) return renderGrammarGrid;
+  if (mode === 'words' && document.getElementById('importBox') && !hid('importBox')) return toggleImport;
+  return null;
+}
+// called whenever such a view opens or closes: keeps the phone's Back button and the bar's title in step
+function navSync(){
+  try{
+    syncHistory();
+    const wh = document.getElementById('navWhere'); if (wh) wh.textContent = navWhereText();
+  }catch(e){}
+}
 function setupIsOpen(){ const p=document.getElementById('setupPanel'); return !!p && !p.classList.contains('hidden'); }
 function navLevel(){
   const style = DB.nav || 'grid';
   let l;
   if (style==='grid'){ l = (!navOpen) ? (activityActive()?2:1) : 0; }
   else { l = activityActive() ? 1 : 0; }
+  if ((style!=='grid' || !navOpen) && !activityActive() && subView()) l++;
   if (setupIsOpen()) l++;
   return l;
 }
@@ -4042,6 +4078,8 @@ function exitActivity(){
 }
 function stepUp(){
   if (setupIsOpen()){ toggleSetup(); return true; }
+  { const close = ((DB.nav||'grid')!=='grid' || !navOpen) && !activityActive() ? subView() : null;
+    if (close){ close(); return true; } }
   if (activityActive()){
     const wasClosed = !navOpen;
     exitActivity();
@@ -4101,6 +4139,10 @@ function navWhereText(){
     label = T('tabReview') + ' \u00b7 ' + Math.min(review.idx+1, review.cards.length) + '/' + review.cards.length;
   } else if (mode==='quiz' && quizState){
     label = T('tabQuiz') + ' \u00b7 ' + Math.min(quizState.idx+1, quizState.qs.length) + '/' + quizState.qs.length;
+  }
+  else if (mode==='alphabet' && alphaOpen != null){
+    const a = alphaData()[alphaOpen];
+    if (a) label += ' \u00b7 ' + a.L.split(' ')[0] + ' \u00b7 ' + (alphaOpen+1) + '/' + alphaData().length;
   }
   return label;
 }
@@ -4271,7 +4313,29 @@ const ALPHABET = [
  {L:'Я я', n:'я',  s:'"ya" in yard',        w:'яблуко',  wt:'YA-blu-ko',   we:'apple'}
 ];
 
+let alphaOpen = null;                       // index of the letter shown on its own, or null for the grid
+function alphaShowGrid(){                   // back to all letters (no sound, no grading)
+  alphaOpen = null;
+  const d = document.getElementById('alphaDetail'); if (d) d.innerHTML = '';
+  ['letterGrid','alphaTop'].forEach(id=>{ const e = document.getElementById(id); if (e) e.classList.remove('hidden'); });
+}
+function closeLetter(){
+  const was = alphaOpen;
+  if (listening) stopMicNoGrade();
+  alphaShowGrid();
+  if (mode === 'alphabet'){ currentPhrase = null; setMicLabel(micLabelFor('alphabet')); }
+  navSync();
+  const t = was != null && document.getElementById('lt' + was);
+  if (t){ try{ t.scrollIntoView({block:'center'}); t.focus({preventScroll:true}); }catch(e){} }
+}
+function stepLetter(k){
+  const n = alphaData().length, i = (alphaOpen == null ? 0 : alphaOpen) + k;
+  if (i < 0 || i >= n) return;
+  if (listening) stopMicNoGrade();
+  selectLetter(i);
+}
 function renderAlphabet(){
+  alphaShowGrid();
   document.getElementById('letterGrid').innerHTML = alphaData().map((a,i)=>`
     <button class="letter-tile" id="lt${i}" onclick="selectLetter(${i})">
       <div class="big">${a.L}</div>
@@ -4285,7 +4349,15 @@ function selectLetter(i){
   document.querySelectorAll('.letter-tile').forEach(t=>t.classList.remove('active'));
   document.getElementById('lt'+i).classList.add('active');
   currentPhrase = { ua: a.w, translit: a.wt, en: a.we, hint: a.L.split(' ')[0] + ' — ' + a.s, theme: 'alphabet' };
+  const all = alphaData(), prv = all[i-1], nxt = all[i+1];
+  alphaOpen = i;
+  ['letterGrid','alphaTop'].forEach(id=>document.getElementById(id).classList.add('hidden'));
   document.getElementById('alphaDetail').innerHTML = `
+    <div class="alpha-nav">
+      <button class="btn prev" onclick="stepLetter(-1)" ${prv ? '' : 'disabled'} aria-label="${esc(T('prevLetter'))}${prv ? ': ' + esc(prv.L.split(' ')[0]) : ''}">‹ ${prv ? esc(prv.L.split(' ')[0]) : ''}</button>
+      <button class="btn" onclick="closeLetter()">▦ ${esc(T('allLetters'))}</button>
+      <button class="btn next" onclick="stepLetter(1)" ${nxt ? '' : 'disabled'} aria-label="${esc(T('nextLetter'))}${nxt ? ': ' + esc(nxt.L.split(' ')[0]) : ''}">${nxt ? esc(nxt.L.split(' ')[0]) : ''} ›</button>
+    </div>
     <div class="card">
       <div class="eyebrow">${i+1} / ${alphaData().length} — “${esc(a.n)}”</div>
       <div class="ua-big">${a.L} <span style="font-size:.55em;color:var(--ink-soft);font-family:'IBM Plex Sans';font-weight:400">= ${esc(a.s)}</span></div>
@@ -4303,7 +4375,8 @@ function selectLetter(i){
       <div class="heard">${T('heard')} <b id="alphaFbHeard"></b></div>
       <div class="fb-text" id="alphaFbText"></div>
     </div>`;
-  document.getElementById('alphaDetail').scrollIntoView({behavior:'smooth', block:'nearest'});
+  try{ window.scrollTo(0, 0); const m = document.querySelector('main'); if (m) m.scrollTop = 0; }catch(e){}
+  navSync();
   speakUa(DB.dir==='en' ? a.w : a.n, 0.8);
 }
 
@@ -4311,10 +4384,11 @@ function selectLetter(i){
 let quiz = null;
 function startAlphaQuiz(){
   quiz = { right: 0, total: 0 };
-  document.getElementById('alphaDetail').innerHTML = '';
+  alphaShowGrid();
   currentPhrase = null;
   document.querySelectorAll('.letter-tile').forEach(t=>t.classList.remove('active'));
   document.getElementById('alphaQuiz').classList.remove('hidden');
+  navSync();
   nextQuizQ();
 }
 function nextQuizQ(){
@@ -4360,6 +4434,7 @@ function endAlphaQuiz(){
   document.getElementById('alphaQuiz').classList.add('hidden');
   setMicLabel(quiz && quiz.total ? `${T('quizDone')} ${quiz.right} / ${quiz.total} ${T('correct')}` : T('micAlpha'));
   quiz = null;
+  navSync();
 }
 
 /* ================= EXPORT ================= */
