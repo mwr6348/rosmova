@@ -70,7 +70,7 @@
   .badge.zero{background:var(--good)}
   main{flex:1;overflow-y:auto;padding:16px 20px 176px;max-width:760px;width:100%;margin:0 auto;text-align:center}
   .row{justify-content:center}
-  .msg,.chat-log,.word-row,.word-main{text-align:left}
+  .msg,.chat-log,.word-row,.word-main{text-align:center}
   .hidden{display:none !important}
 
   .status{
@@ -621,6 +621,32 @@
   .lang-toggle{justify-content:center}
   #setupPanel .status{justify-content:center}
 
+  /* ================= v50: centred layout ================= */
+  /* letter grid and badges: rows wrap from the centre, so a short last row sits in the middle */
+  .letter-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .letter-grid .letter-tile{flex:0 0 calc((100% - 8 * 8px) / 9);min-width:0}
+  #badgesGrid{display:flex !important;flex-wrap:wrap;justify-content:center;gap:8px}
+  #badgesGrid > div{flex:0 0 calc((100% - 8 * 8px) / 9)}
+  @media (max-width:520px){
+    .letter-grid{gap:6px}
+    .letter-grid .letter-tile{flex-basis:calc((100% - 5 * 6px) / 6)}
+    #badgesGrid > div{flex-basis:calc((100% - 3 * 8px) / 4)}
+  }
+  .word-row .word-main,.word-row .word-main .w-ua,.word-row .word-main .w-en{text-align:center}
+  .lesson-head{justify-content:center;gap:14px;flex-wrap:wrap}
+  .quiz-head{justify-content:center;gap:12px}
+  #listenInput,#drillInput{text-align:center}
+  .music-card{text-align:center}
+  .music-card .music-top{display:flex;flex-direction:column;align-items:center;gap:2px}
+
+  /* ================= v50: getting ready vs live ================= */
+  .mic.listening.warming{background:radial-gradient(circle at 35% 30%,#ffe9a8 0%,#f4c64a 55%,#d99b10 100%);animation:micWarm 1s ease-in-out infinite}
+  .mic.listening.warming::before{display:none}
+  :root[data-theme="night"] .mic.listening.warming svg{fill:var(--ink)}
+  @keyframes micWarm{0%,100%{opacity:1}50%{opacity:.6}}
+  .wotd.listening.warming .wotd-mic{background:linear-gradient(180deg,#f6cf5b,#d99b10);color:#2b2000;animation:micWarm 1s ease-in-out infinite;box-shadow:0 3px 8px rgba(120,80,0,.35)}
+  @media (prefers-reduced-motion:reduce){.mic.listening.warming,.wotd.listening.warming .wotd-mic{animation:none}}
+
   /* ================= v49 ================= */
   /* the app is drawn behind the phone's bottom navigation bar (no coloured strip); controls stay clear of it */
   body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -994,7 +1020,7 @@ function migrateDB(){
   });
   if (!DB.streak || typeof DB.streak !== 'object') DB.streak = {count:0, last:null};
 }
-const APP_V = 'v49';
+const APP_V = 'v50';
 const STR = {
 en: {
   tagline:'Speak Ukrainian out loud. Get corrected. Improve.',
@@ -1565,7 +1591,7 @@ function pickAlt(res, langCode){
   return String((res[0] && res[0].transcript) || '').trim();
 }
 let micStopRequested = false, micDiscard = false, micStarting = false, micCancelStart = false;
-let micPending = null, micLiveOwner = null;      // v46: 'wotd' = the word-of-the-day card on Home owns the next / the running mic session
+let micPending = null, micLiveOwner = null, micOpenedAt = 0;      // v46: 'wotd' = the word-of-the-day card on Home owns the next / the running mic session
 let micRequestStop = null, micForceFinish = null;     // set by the open session: ask it to stop / end it for good
 // Close an open mic session and throw away whatever it heard (used when the
 // app is about to speak, so playback is never mistaken for the learner).
@@ -1585,6 +1611,7 @@ function micTargetWords(lang){
   return (currentPhrase && currentPhrase.ua) ? wordCount(currentPhrase.ua) : 0;
 }
 async function toggleMic(){
+  if (listening && Date.now() - micOpenedAt < 450) return;     // the second tap of a double tap: keep the mic you just opened
   if (listening){
     if (micRequestStop) micRequestStop();
     else { micStopRequested = true; try{recognition && recognition.stop();}catch(e){} }
@@ -1603,10 +1630,12 @@ async function startMicSession(){
   await ensureMicPermission();
   // Stop any playback and give the audio pipeline a moment, so the tail of the
   // app's own voice can't land in the transcript.
+  let wasPlaying = false;                           // was the app itself talking a moment ago?
+  try{ wasPlaying = !ttsIdle() || speechSynthesis.speaking || !!(remoteAudio && !remoteAudio.paused); }catch(e){}
   try{ speechSynthesis.cancel(); }catch(e){}
   try{ if (remoteAudio){ remoteAudio.pause(); remoteAudio=null; } }catch(e){}
   markTtsEnd();
-  await new Promise(r=>setTimeout(r, 220));
+  if (wasPlaying) await new Promise(r=>setTimeout(r, 220));     // only then: let the tail of its voice die away
   if (micCancelStart){ micLiveOwner = null; if (owner === 'wotd') wotdStatus(''); return; }     // the app started speaking while the mic was warming up
   const lang = (mode === 'chat' && owner !== 'wotd') ? speakLang : LC().target;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1703,11 +1732,11 @@ async function startMicSession(){
     if (micDiscard){                       // aborted because the app started speaking (or you left the screen)
       micDiscard = false;
       micLiveOwner = null; if (owner === 'wotd') wotdStatus('');        // first, so the card does not echo the dock's label
-      document.getElementById('micBtn').classList.remove('listening');
+      document.getElementById('micBtn').classList.remove('listening','warming');
       setMicLabel(micLabelFor(mode));
       return;
     }
-    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('micBtn').classList.remove('listening','warming');
     const said = allText();
     if (owner === 'wotd'){ micLiveOwner = null; wotdFinish(said, failMsg, lang); return; }    // the card scores itself: no lesson attempt, no AI call
     noteMicAttempt();
@@ -1731,12 +1760,22 @@ async function startMicSession(){
   recognition.onsoundstart = recognition.onspeechstart = ()=>{ speechStarted = true; speechEndedAt = 0; if (!allText()) touch(); armIdle(); };
   recognition.onspeechend = recognition.onsoundend = ()=>{ speechEndedAt = Date.now(); armIdle(); };
   // Audio capture goes live only now - THIS is when it is safe to speak.
+  // The microphone is live: red button (and a short buzz) - now it is safe to speak.
+  let liveCued = false, warmTimer = null;
+  const goLive = ()=>{
+    if (finished) return;
+    clearTimeout(warmTimer);
+    document.getElementById('micBtn').classList.remove('warming');
+    if (!liveCued){ liveCued = true; try{ navigator.vibrate && navigator.vibrate(30); }catch(e){} }
+  };
   recognition.onaudiostart = ()=>{
     if (finished) return;
+    goLive();
     if (!allText()) setMicLabel(lang === LC().target ? T('listening') : T('listeningHelper'));
   };
   recognition.onresult = (e)=>{
     if (finished) return;
+    goLive();
     finalsRaw = []; let interim = '';
     for (let i = 0; i < e.results.length; i++){
       if (e.results[i].isFinal) finalsRaw.push(pickAlt(e.results[i], lang));
@@ -1771,7 +1810,7 @@ async function startMicSession(){
       micStopRequested = true;
       clearTimeout(idleTimer);
       listening = false;
-      document.getElementById('micBtn').classList.remove('listening');
+      document.getElementById('micBtn').classList.remove('listening','warming');
       failMsg = e.error === 'audio-capture' ? T('noMic') : T('micBlocked');
       setMicLabel(failMsg);
       return;
@@ -1787,7 +1826,7 @@ async function startMicSession(){
   };
   try{
     recognition.start();
-    listening = true;
+    listening = true; micOpenedAt = Date.now();
     touch(); armIdle();                 // the watchdog runs even if this phone never sends 'start'
     // Absolute guard: no matter what the recognizer does, this session ends.
     hardTimer = setTimeout(()=>{
@@ -1795,14 +1834,15 @@ async function startMicSession(){
       try{ recognition.abort ? recognition.abort() : recognition.stop(); }catch(e){}
       setTimeout(finishMic, 250);        // finish even if onend never fires
     }, 25000);
-    document.getElementById('micBtn').classList.add('listening');
+    document.getElementById('micBtn').classList.add('listening','warming');     // golden 'getting ready' until the phone says the mic is live
+    warmTimer = setTimeout(goLive, 2500);                                        // (a phone that never says so: go red anyway)
     // Do not say "Listening" yet: the mic is not capturing until onaudiostart
     // fires, and speaking before then loses the first word.
     setMicLabel(T('micWarmup'));
   }catch(e){
     console.error(e);
     listening = false; clearTimeout(hardTimer);
-    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('micBtn').classList.remove('listening','warming');
     setMicLabel(T('noCatch'));
   }
 }
@@ -2981,9 +3021,9 @@ function musicTypeLabel(t){ const m = T('musicTypes') || {}; const k = String(t 
 function renderMusic(list){
   const w=document.getElementById('musicWrap'); if(!w) return;
   w.innerHTML=(list||[]).map(it=>
-    '<div class="card" style="text-align:left">'+
-      '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">'+
-        '<div class="ua-big" style="font-size:1.05rem;text-align:left;margin:0">'+esc(it.name)+'</div>'+
+    '<div class="card music-card">'+
+      '<div class="music-top">'+
+        '<div class="ua-big" style="font-size:1.05rem;margin:0">'+esc(it.name)+'</div>'+
         '<span class="small-label" style="white-space:nowrap">'+esc(musicTypeLabel(it.type))+'</span></div>'+
       '<div class="en" style="margin:6px 0 10px">'+esc(it.why||'')+'</div>'+
       '<button class="btn" onclick="findMusic('+JSON.stringify(it.q||it.name).replace(/"/g,'&quot;')+')">\u25b6 '+T('musicFind')+'</button>'+
@@ -4010,6 +4050,7 @@ function wotdSyncMic(){
   if (!root || !lab || !mb) return;
   const on = micLiveOwner === 'wotd' && mb.classList.contains('listening');
   root.classList.toggle('listening', on);
+  root.classList.toggle('warming', on && mb.classList.contains('warming'));
   lab.textContent = T(on ? 'wotdDone' : 'wotdMic');
 }
 try{ new MutationObserver(wotdSyncMic).observe(document.getElementById('micBtn'), {attributes:true, attributeFilter:['class']}); }catch(e){}
@@ -4405,7 +4446,8 @@ function nextQuizQ(){
   quiz.answer = idx;
   document.getElementById('alphaQuiz').innerHTML = `
     <div class="card">
-      <div class="eyebrow">${T('soundQuizTitle')} <span class="quiz-score" style="float:right">${quiz.right} / ${quiz.total}</span></div>
+      <div class="eyebrow">${T('soundQuizTitle')}</div>
+      <div class="quiz-score" style="text-align:center;margin-bottom:6px">${quiz.right} / ${quiz.total}</div>
       <div class="en" style="margin-bottom:4px">${T('quizQ')}</div>
       <div class="row" style="margin:12px 0 0">
         <button class="btn" onclick="speakUa('${esc(a.w)}', 0.85)">${T('playAgain')}</button>
